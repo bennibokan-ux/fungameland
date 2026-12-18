@@ -14,7 +14,9 @@ const ld = {
   author: { '@type': 'Person', name: 'Benni' }, inLanguage: 'en',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
-const others = games.filter((g) => g.slug !== game.slug).slice(0, 4);
+const [aw, ah] = (game.aspect ?? '4 / 3').split('/').map((n) => parseFloat(n));
+const ar = aw && ah ? (aw / ah).toFixed(4) : '1.3333';
+const others =games.filter((g) => g.slug !== game.slug).slice(0, 4);
 ---
 <Base title={`${game.title} - Play Free Online`} description={game.description} image={`/games/${game.slug}/cover.svg`}>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} slot="head" />
@@ -24,7 +26,7 @@ const others = games.filter((g) => g.slug !== game.slug).slice(0, 4);
     {game.categories.map((s) => { const c = catBySlug(s); return c ? <a class="tag" href={`/category/${s}/`}>{c.emoji} {c.name}</a> : null; })}
     {game.tags.map((t) => <span class="tag">{t}</span>)}
   </div>
-  <div class="player" id="player" style={`aspect-ratio:${game.aspect ?? '4 / 3'}`}>
+  <div class="player" id="player" style={`aspect-ratio:${game.aspect ?? '4 / 3'};--ar:${ar}`}>
     <iframe src={`/games/${game.slug}/play.html`} title={game.title} allow="fullscreen; gamepad" loading="eager"></iframe>
   </div>
   <button class="btn" id="fs" type="button"><span aria-hidden="true">⛶</span> Fullscreen</button>
