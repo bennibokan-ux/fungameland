@@ -1,0 +1,7 @@
+{
+  "_help": "type 'game' = a game plays itself (needs ?demo=1 support in its play.html) | type 'video' = YouTube video (click to load) | type 'cover' = just the game cover. Change slug / youtubeId below.",
+  "type": "game",
+  "slug": "star-dodger",
+  "youtubeId": "",
+  "title": ""
+}

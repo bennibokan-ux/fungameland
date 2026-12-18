@@ -23,15 +23,21 @@ const fullTitle = title.includes('Benny Boss Games') ? title : `${title} | Benny
     <slot name="head" />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to main content</a>
     <header class="top">
       <a class="logo" href="/" aria-label="Benny Boss Games - home">
         <img class="wmimg" src="/wordmark.png" alt="Benny Boss Games" width="132" height="54" />
       </a>
-      <nav><a href="/">All games</a><a href="/categories/">Categories</a><a href="/about/">About</a></nav>
+      <nav aria-label="Main">
+        <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>All games</a>
+        <a href="/categories/" aria-current={Astro.url.pathname === '/categories/' ? 'page' : undefined}>Categories</a>
+        <a href="/about/" aria-current={Astro.url.pathname === '/about/' ? 'page' : undefined}>About</a>
+      </nav>
     </header>
-    <main><slot /></main>
+    <main id="main" tabindex="-1"><slot /></main>
     <footer>
-      <p>© {new Date().getFullYear()} Benny Boss Games - Free Browser Games - Benny-B · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a></p>
+      <p>© {new Date().getFullYear()} Benny Boss Games - Free Browser Games - Benny-B</p>
+      <nav aria-label="Footer"><a href="/about/">About</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a> · <a href="/accessibility/">Accessibility</a></nav>
     </footer>
   </body>
 </html>
@@ -68,4 +74,18 @@ const fullTitle = title.includes('Benny Boss Games') ? title : `${title} | Benny
   .btn { background:var(--accent); color:#111; border:0; padding:10px 18px; border-radius:10px; font-weight:700; cursor:pointer; font-size:1rem; margin-top:10px; }
   table { border-collapse:collapse; } td, th { padding:6px 14px; border-bottom:1px solid #262b52; text-align:left; }
   kbd { background:#262b52; padding:2px 8px; border-radius:6px; border:1px solid #3a4180; }
+  footer p { margin:0 0 6px; } footer nav a { padding:4px 2px; }
+  .skip { position:absolute; left:8px; top:-60px; background:var(--accent); color:#111; padding:10px 16px; border-radius:8px; font-weight:800; z-index:100; text-decoration:none; }
+  .skip:focus { top:8px; }
+  :focus-visible { outline:3px solid #fff; outline-offset:3px; box-shadow:0 0 0 6px #7c5cff; border-radius:6px; }
+  main:focus { outline:none; box-shadow:none; }
+  .top nav a[aria-current="page"] { color:#111; background:var(--accent); }
+  .top nav a { min-height:44px; display:inline-block; }
+  small { color:var(--muted); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+    .card:hover, .logo:hover img { transform:none; }
+  }
+  @media (forced-colors: active) { h1 { color:CanvasText; background:none; } .card { border-color:CanvasText; } }
 </style>

@@ -30,10 +30,31 @@
   addEventListener('pointerup', () => pointerX = null);
 
   function start() { state = 'play'; score = 0; lives = 3; t = 0; rocks = []; stars = []; ship.x = W / 2; ship.inv = 0; }
-  function over() { state = 'over'; if (score > best) { best = score; localStorage.setItem('stardodger-best', best); } }
+  function over() { state = 'over'; if (!/[?&]demo=1/.test(location.search) && score > best) { best = score; localStorage.setItem('stardodger-best', best); } }
+
+  // Demo mode (?demo=1): the game plays itself. Used on the home page.
+  const DEMO = /[?&]demo=1/.test(location.search);
+  let demoWait = 0;
+  function autopilot() {
+    let bestX = ship.x, bestC = 1e9;
+    for (let x = ship.w; x <= W - ship.w; x += 16) {
+      let c = Math.abs(x - ship.x) * 0.02;
+      for (const r of rocks) {
+        const dy = ship.y - r.y;
+        if (dy > -40 && dy < 260 && Math.abs(r.x - x) < r.r + 34) c += 100 + (260 - dy) * 0.2;
+      }
+      for (const s of stars) { const dy = ship.y - s.y; if (dy > 0 && dy < 300) c -= Math.max(0, 40 - Math.abs(s.x - x)) * 0.15; }
+      if (c < bestC) { bestC = c; bestX = x; }
+    }
+    pointerX = bestX;
+  }
 
   function update(dt) {
     bg.forEach(s => { s.y += s.s * 40 * dt; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } });
+    if (DEMO) {
+      if (state !== 'play') { demoWait += dt; if (demoWait > 1.5) { demoWait = 0; start(); } }
+      else autopilot();
+    }
     if (state !== 'play') return;
     t += dt;
     let dir = (keys['arrowright'] || keys['d'] ? 1 : 0) - (keys['arrowleft'] || keys['a'] ? 1 : 0);
