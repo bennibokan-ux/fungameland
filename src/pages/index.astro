@@ -7,61 +7,64 @@ const ld = {
   '@context': 'https://schema.org', '@type': 'WebSite', name: 'Benny Boss Games', url: 'https://bennybossgames.com/',
   description: 'Free browser games. No download, no sign-up.',
 };
+// Big tile = the featured slug if set, otherwise the most popular game (games are sorted by popularity).
 const fg = games.find((g) => g.slug === featured.slug) ?? games[0];
 const isVideo = featured.type === 'video' && /^[\w-]{11}$/.test(featured.youtubeId ?? '');
 const isDemo = featured.type === 'game' && !!fg;
 const heroTitle = featured.title || (isVideo ? 'Watch Benny play' : fg ? `Play ${fg.title}` : '');
+const rest = games.filter((g) => isVideo || g.slug !== fg?.slug);
 ---
 <Base title="Benny Boss Games - Free Online Games" description="Play free browser games. No downloads, no sign-up: just open a game and play on your computer, tablet or phone.">
   <script type="application/ld+json" set:html={JSON.stringify(ld)} slot="head" />
-  <h1>Free Fun Games</h1>
+  <h1 class="sr">Free Fun Games</h1>
 
-  {(isVideo || fg) && (
-    <section class="hero" aria-label="Featured">
-      {isVideo ? (
-        <div class="video" data-id={featured.youtubeId}>
-          <button type="button" class="vbtn" aria-label={`Play video: ${heroTitle}`}>
-            <img src={`https://i.ytimg.com/vi/${featured.youtubeId}/maxresdefault.jpg`} alt="" width="1280" height="720" />
-            <span class="vplay" aria-hidden="true">▶</span>
-          </button>
-        </div>
-      ) : (
-        <div class="demo" style={`aspect-ratio:${fg.aspect ?? '4 / 3'}`}>
-          <img src={`/games/${fg.slug}/cover.svg`} alt="" class="democover" />
-          {isDemo && <iframe data-src={`/games/${fg.slug}/play.html?demo=1`} title={`${fg.title} preview: the game plays by itself`} tabindex="-1" aria-hidden="true"></iframe>}
-          <a class="demolink" href={`/games/${fg.slug}/`}><span class="demobtn">▶ {heroTitle}</span></a>
-        </div>
-      )}
-    </section>
-  )}
-
-  <h2 class="more">More games</h2>
-  <CategoryChips />
-  <div class="grid small">
-    {games.map((g) => (
-      <a class="card" href={`/games/${g.slug}/`}>
-        <img src={`/games/${g.slug}/cover.svg`} alt="" loading="lazy" />
-        <div><h3>{g.title}</h3></div>
+  <div class="mosaic">
+    {(isVideo || fg) && (
+      <div class="tile big">
+        {isVideo ? (
+          <div class="video" data-id={featured.youtubeId}>
+            <button type="button" class="vbtn" aria-label={`Play video: ${heroTitle}`}>
+              <img src={`https://i.ytimg.com/vi/${featured.youtubeId}/maxresdefault.jpg`} alt="" width="1280" height="720" />
+              <span class="vplay" aria-hidden="true">▶</span>
+            </button>
+          </div>
+        ) : (
+          <>
+            <img src={`/games/${fg.slug}/cover.svg`} alt="" class="fill" />
+            {isDemo && <iframe class="fill" data-src={`/games/${fg.slug}/play.html?demo=1`} title={`${fg.title} preview: the game plays by itself`} tabindex="-1" aria-hidden="true"></iframe>}
+            <a class="demolink" href={`/games/${fg.slug}/`}><span class="demobtn">▶ {heroTitle}</span></a>
+          </>
+        )}
+      </div>
+    )}
+    {rest.map((g) => (
+      <a class="tile" href={`/games/${g.slug}/`}>
+        <img class="fill" src={`/games/${g.slug}/cover.svg`} alt="" loading="lazy" />
+        <span class="cap">{g.title}</span>
       </a>
     ))}
   </div>
 
+  <h2 class="more">Categories</h2>
+  <CategoryChips />
+
   <style>
-    .hero { margin:14px 0 8px; }
-    .demo, .video { position:relative; width:100%; max-width:960px; margin:0 auto; background:#000; border-radius:16px; overflow:hidden; border:3px solid var(--accent); box-shadow:0 10px 40px rgba(124,92,255,.35); }
-    .video { aspect-ratio:16/9; }
-    .demo iframe, .democover { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; pointer-events:none; object-fit:cover; }
+    .mosaic { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); grid-auto-flow:dense; gap:10px; margin-top:6px; }
+    .tile { position:relative; display:block; aspect-ratio:1; border-radius:18px; overflow:hidden; background:#12163a; border:2px solid #2b3160; text-decoration:none; transition:transform .15s, border-color .15s; }
+    a.tile:hover { transform:scale(1.05); border-color:var(--accent); z-index:2; }
+    .tile.big { grid-column:span 3; grid-row:span 3; border:3px solid var(--accent); box-shadow:0 10px 40px rgba(124,92,255,.35); }
+    .fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border:0; display:block; pointer-events:none; }
+    .cap { position:absolute; left:0; right:0; bottom:0; padding:18px 8px 7px; background:linear-gradient(transparent,rgba(5,8,24,.92)); color:#fff; font-weight:800; font-size:.85rem; text-align:center; }
     .demolink { position:absolute; inset:0; display:flex; align-items:flex-start; justify-content:center; padding:10px; text-decoration:none; }
-    .demobtn { background:var(--accent); color:#111; font-weight:800; font-size:1.2rem; padding:12px 24px; border-radius:30px; box-shadow:0 4px 14px rgba(0,0,0,.5); }
+    .demobtn { background:var(--accent); color:#111; font-weight:800; font-size:1.1rem; padding:10px 22px; border-radius:30px; box-shadow:0 4px 14px rgba(0,0,0,.5); }
+    .video { position:absolute; inset:0; background:#000; }
     .vbtn { all:unset; cursor:pointer; display:block; width:100%; height:100%; position:relative; }
     .vbtn img { width:100%; height:100%; object-fit:cover; display:block; }
     .vplay { position:absolute; inset:0; margin:auto; width:96px; height:96px; border-radius:50%; background:#ffcf33; color:#111; display:grid; place-items:center; font-size:2.6rem; padding-left:8px; }
     .vbtn:focus-visible { outline:3px solid #fff; box-shadow:0 0 0 6px #7c5cff; }
     .video iframe { width:100%; height:100%; border:0; display:block; }
-    h2.more { font-size:1.2rem; margin-top:1.4em; }
-    .grid.small { grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
-    .grid.small .card h3 { font-size:1rem; }
-    .grid.small .card div { padding:8px 10px 10px; }
+    h2.more { font-size:1.2rem; margin-top:1.6em; }
+    @media (max-width:640px) { .tile.big { grid-column:span 2; grid-row:span 2; } .mosaic { grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); } }
   </style>
   <script is:inline>
     (function () {
@@ -72,8 +75,8 @@ const heroTitle = featured.title || (isVideo ? 'Watch Benny play' : fg ? `Play $
         f.title = 'Featured video'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
         v.replaceChildren(f); f.focus();
       });
-      var d = document.querySelector('.demo iframe');
-      if (d && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.src = d.dataset.src;
+      var d = document.querySelector('.tile.big iframe');
+      if (d && d.dataset.src && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.src = d.dataset.src;
     })();
   </script>
 </Base>
