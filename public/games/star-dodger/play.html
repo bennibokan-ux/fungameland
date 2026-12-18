@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Star Dodger</title>
+<style>
+  html,body{margin:0;height:100%;background:#050818;overflow:hidden;touch-action:none;font-family:system-ui,sans-serif}
+  canvas{display:block;width:100%;height:100%}
+</style></head><body>
+<canvas id="c" width="640" height="480"></canvas>
+<script>
+(() => {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const W = 640, H = 480;
+  let state = 'menu', score = 0, lives = 3, t = 0, best = +localStorage.getItem('stardodger-best') || 0;
+  const ship = { x: W / 2, y: H - 50, w: 34, h: 30, speed: 330 };
+  let rocks = [], stars = [], bg = [];
+  for (let i = 0; i < 70; i++) bg.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 2 + .5 });
+  const keys = {}; let pointerX = null;
+
+  addEventListener('keydown', e => {
+    keys[e.key.toLowerCase()] = true;
+    if ([' ', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase())) e.preventDefault();
+    if ((e.key === ' ' || e.key === 'Enter') && state !== 'play') start();
+  });
+  addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+  function toGame(ev) { const r = cv.getBoundingClientRect(); return (ev.clientX - r.left) * W / r.width; }
+  cv.addEventListener('pointerdown', e => { if (state !== 'play') start(); pointerX = toGame(e); });
+  cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') pointerX = toGame(e); });
+  addEventListener('pointerup', () => pointerX = null);
+
+  function start() { state = 'play'; score = 0; lives = 3; t = 0; rocks = []; stars = []; ship.x = W / 2; ship.inv = 0; }
+  function over() { state = 'over'; if (score > best) { best = score; localStorage.setItem('stardodger-best', best); } }
+
+  function update(dt) {
+    bg.forEach(s => { s.y += s.s * 40 * dt; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } });
+    if (state !== 'play') return;
+    t += dt;
+    let dir = (keys['arrowright'] || keys['d'] ? 1 : 0) - (keys['arrowleft'] || keys['a'] ? 1 : 0);
+    ship.x += dir * ship.speed * dt;
+    if (pointerX !== null) ship.x += Math.max(-ship.speed * dt * 1.6, Math.min(ship.speed * dt * 1.6, pointerX - ship.x));
+    ship.x = Math.max(ship.w / 2, Math.min(W - ship.w / 2, ship.x));
+    ship.inv = Math.max(0, (ship.inv || 0) - dt);
+
+    const level = 1 + t / 20;
+    if (Math.random() < dt * (1.2 + level * .8)) rocks.push({ x: Math.random() * W, y: -30, r: 14 + Math.random() * 16, v: 110 + Math.random() * 80 + level * 25, rot: 0 });
+    if (Math.random() < dt * .7) stars.push({ x: 20 + Math.random() * (W - 40), y: -20, v: 120 + Math.random() * 40 });
+
+    rocks.forEach(r => { r.y += r.v * dt; r.rot += dt; });
+    stars.forEach(s => s.y += s.v * dt);
+    for (const r of rocks) if (!ship.inv && Math.hypot(r.x - ship.x, r.y - ship.y) < r.r + 13) { r.dead = true; lives--; ship.inv = 1.5; if (lives <= 0) over(); }
+    for (const s of stars) if (Math.hypot(s.x - ship.x, s.y - ship.y) < 24) { s.dead = true; score += 10; }
+    rocks = rocks.filter(r => !r.dead && r.y < H + 40);
+    stars = stars.filter(s => !s.dead && s.y < H + 30);
+    score += dt; // time survived also counts
+  }
+
+  function star(x, y, R, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = rot + i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? R * .45 : R; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill();
+  }
+
+  function draw() {
+    ctx.fillStyle = '#050818'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; bg.forEach(s => ctx.fillRect(s.x, s.y, s.s, s.s));
+    ctx.fillStyle = '#ffcf33'; stars.forEach(s => star(s.x, s.y, 14, t * 2));
+    ctx.fillStyle = '#8a7f9c'; rocks.forEach(r => { ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = r.rot + i * Math.PI * 2 / 9, rr = r.r * (i % 2 ? .82 : 1); ctx.lineTo(r.x + Math.cos(a) * rr, r.y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); });
+    if (state === 'play' && (ship.inv <= 0 || Math.floor(ship.inv * 10) % 2)) {
+      ctx.fillStyle = '#5ee6a8'; ctx.beginPath(); ctx.moveTo(ship.x, ship.y - 16); ctx.lineTo(ship.x + 17, ship.y + 14); ctx.lineTo(ship.x, ship.y + 6); ctx.lineTo(ship.x - 17, ship.y + 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff7a3d'; ctx.fillRect(ship.x - 4, ship.y + 8, 8, 6 + Math.random() * 6);
+    }
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText('Score: ' + Math.floor(score), 12, 28); ctx.textAlign = 'right';
+    ctx.fillText('Best: ' + Math.floor(best), W - 12, 28); ctx.fillText('♥'.repeat(Math.max(lives, 0)), W - 12, 54);
+    ctx.textAlign = 'center';
+    if (state !== 'play') {
+      ctx.fillStyle = 'rgba(5,8,24,.7)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#ffcf33'; ctx.font = 'bold 48px system-ui'; ctx.fillText(state === 'menu' ? 'STAR DODGER' : 'GAME OVER', W / 2, 190);
+      ctx.fillStyle = '#fff'; ctx.font = '22px system-ui';
+      if (state === 'over') ctx.fillText('Score: ' + Math.floor(score), W / 2, 235);
+      ctx.fillText('Press Space / tap to ' + (state === 'menu' ? 'start' : 'play again'), W / 2, 285);
+      ctx.fillStyle = '#a9b0d6'; ctx.font = '16px system-ui'; ctx.fillText('Arrow keys or A / D to move. Drag on touch screens.', W / 2, 320);
+    }
+  }
+
+  let last = performance.now();
+  (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); })(last);
+})();
+</script></body></html>

@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import { games } from '../../lib/games';
+export function getStaticPaths() {
+  return games.map((g) => ({ params: { slug: g.slug }, props: { game: g } }));
+}
+const { game } = Astro.props;
+const url = `https://fungameland.com/games/${game.slug}/`;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'VideoGame', name: game.title, description: game.description,
+  url, image: `https://fungameland.com/games/${game.slug}/cover.svg`, genre: game.tags, datePublished: game.date,
+  gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any',
+  author: { '@type': 'Person', name: 'Benni' }, inLanguage: 'en',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const others = games.filter((g) => g.slug !== game.slug).slice(0, 4);
+---
+<Base title={`${game.title} - Play Free Online`} description={game.description} image={`/games/${game.slug}/cover.svg`}>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} slot="head" />
+  <p><a href="/">← All games</a></p>
+  <h1>{game.title}</h1>
+  <div>{game.tags.map((t) => <span class="tag">{t}</span>)}</div>
+  <div class="player" id="player" style={`aspect-ratio:${game.aspect ?? '4 / 3'}`}>
+    <iframe src={`/games/${game.slug}/play.html`} title={game.title} allow="fullscreen; gamepad" loading="eager"></iframe>
+  </div>
+  <button class="btn" id="fs">⛶ Fullscreen</button>
+
+  <h2>About {game.title}</h2>
+  <p>{game.about}</p>
+
+  <h2>How to play</h2>
+  <ol>{game.howToPlay.map((s) => <li>{s}</li>)}</ol>
+
+  <h2>Goal</h2>
+  <p>{game.goal}</p>
+
+  <h2>Controls</h2>
+  <table>{game.controls.map((c) => <tr><td><kbd>{c.key}</kbd></td><td>{c.action}</td></tr>)}</table>
+
+  {others.length > 0 && (<>
+    <h2>More games</h2>
+    <div class="grid">
+      {others.map((g) => (
+        <a class="card" href={`/games/${g.slug}/`}>
+          <img src={`/games/${g.slug}/cover.svg`} alt={`${g.title} cover`} loading="lazy" />
+          <div><h3>{g.title}</h3><p>{g.description}</p></div>
+        </a>
+      ))}
+    </div>
+  </>)}
+  <script is:inline>
+    document.getElementById('fs').addEventListener('click', () => {
+      const p = document.getElementById('player');
+      (p.requestFullscreen || p.webkitRequestFullscreen).call(p);
+    });
+  </script>
+</Base>

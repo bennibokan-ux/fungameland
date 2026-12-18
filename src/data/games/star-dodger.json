@@ -1,0 +1,21 @@
+{
+  "title": "Star Dodger",
+  "description": "Steer your spaceship, dodge the asteroids and grab golden stars in this fast free space arcade game.",
+  "about": "Star Dodger is a quick space arcade game. Asteroids rain down from the sky and get faster the longer you survive. Fly your little green ship, collect golden stars for bonus points and see how high you can push your score. It works on desktop and on touch screens.",
+  "howToPlay": [
+    "Press Space (or tap the screen) to start.",
+    "Move your ship left and right to avoid the grey asteroids.",
+    "Fly into golden stars to collect them: each one is worth 10 points.",
+    "You have 3 lives. After a hit your ship blinks and is safe for a moment.",
+    "The longer you survive, the faster and more crowded it gets."
+  ],
+  "goal": "Survive as long as you can and collect as many stars as possible to beat your best score.",
+  "controls": [
+    { "key": "← →  or  A D", "action": "Move the ship" },
+    { "key": "Space / Enter", "action": "Start or restart" },
+    { "key": "Touch: drag", "action": "Move the ship on phones and tablets" }
+  ],
+  "tags": ["Arcade", "Space", "Dodge", "Singleplayer"],
+  "date": "2026-12-18",
+  "aspect": "4 / 3"
+}

@@ -1,0 +1,60 @@
+---
+interface Props { title: string; description: string; image?: string; type?: string; }
+const { title, description, image = '/og-default.png', type = 'website' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const fullTitle = title.includes('Fun Game Land') ? title : `${title} | Fun Game Land`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:site_name" content="Fun Game Land" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="logo" href="/">🎮 Fun Game Land</a>
+      <nav><a href="/">All games</a><a href="/about/">About</a></nav>
+    </header>
+    <main><slot /></main>
+    <footer>
+      <p>© {new Date().getFullYear()} Fun Game Land · Free browser games made by Benni · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a></p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root { --bg:#0f1226; --card:#1a1f3d; --text:#f3f5ff; --muted:#a9b0d6; --accent:#ffcf33; --accent2:#5ee6a8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  a { color: var(--accent); }
+  .top { display:flex; justify-content:space-between; align-items:center; padding:14px 24px; background:#0a0c1c; border-bottom:2px solid var(--accent); flex-wrap:wrap; gap:8px; }
+  .logo { font-size:1.4rem; font-weight:800; text-decoration:none; color:var(--text); }
+  .top nav a { margin-left:18px; text-decoration:none; color:var(--muted); font-weight:600; }
+  .top nav a:hover { color:var(--accent); }
+  main { max-width:1000px; margin:0 auto; padding:24px 16px 48px; }
+  footer { text-align:center; color:var(--muted); padding:24px 16px; border-top:1px solid #262b52; font-size:.9rem; }
+  h1 { font-size:2rem; margin:.2em 0; } h2 { margin-top:1.6em; color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:18px; }
+  .card { background:var(--card); border-radius:14px; overflow:hidden; text-decoration:none; color:var(--text); border:2px solid transparent; transition:.15s; display:block; }
+  .card:hover { border-color:var(--accent); transform:translateY(-3px); }
+  .card img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; background:#12163a; }
+  .card div { padding:12px 14px 16px; } .card h3 { margin:0 0 4px; } .card p { margin:0; color:var(--muted); font-size:.92rem; }
+  .tag { display:inline-block; background:#262b52; color:var(--accent2); padding:2px 10px; border-radius:20px; font-size:.8rem; margin:0 6px 6px 0; }
+  .player { position:relative; width:100%; background:#000; border-radius:12px; overflow:hidden; border:2px solid var(--accent); }
+  .player iframe { width:100%; height:100%; border:0; display:block; }
+  .btn { background:var(--accent); color:#111; border:0; padding:10px 18px; border-radius:10px; font-weight:700; cursor:pointer; font-size:1rem; margin-top:10px; }
+  table { border-collapse:collapse; } td, th { padding:6px 14px; border-bottom:1px solid #262b52; text-align:left; }
+  kbd { background:#262b52; padding:2px 8px; border-radius:6px; border:1px solid #3a4180; }
+</style>
