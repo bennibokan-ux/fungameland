@@ -12,7 +12,7 @@ const fullTitle = title.includes('Benny Boss Games') ? title : `${title} | Benny
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/logo.png" />
     <meta property="og:site_name" content="Benny Boss Games" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -25,8 +25,7 @@ const fullTitle = title.includes('Benny Boss Games') ? title : `${title} | Benny
   <body>
     <header class="top">
       <a class="logo" href="/" aria-label="Benny Boss Games - home">
-        <img src="/favicon.svg" alt="" width="42" height="42" />
-        <span class="wm"><b>BENNY BOSS</b><i>GAMES</i></span>
+        <img class="wmimg" src="/wordmark.png" alt="Benny Boss Games" width="132" height="54" />
       </a>
       <nav><a href="/">All games</a><a href="/categories/">Categories</a><a href="/about/">About</a></nav>
     </header>
@@ -48,6 +47,7 @@ const fullTitle = title.includes('Benny Boss Games') ? title : `${title} | Benny
   .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
   .logo img { border-radius:12px; transition:transform .2s; }
   .logo:hover img { transform:rotate(-8deg) scale(1.08); }
+  .wmimg { height:54px; width:auto; display:block; }
   .wm { display:flex; flex-direction:column; line-height:1; }
   .wm b { font-size:1.55rem; font-weight:900; letter-spacing:.06em; background:linear-gradient(90deg,#ffe066,#ff8a3d); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .wm i { font-style:normal; font-size:.78rem; font-weight:800; letter-spacing:.32em; color:var(--text); margin-top:3px; }
