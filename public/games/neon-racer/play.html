@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Neon Racer</title>
+<title>Car Race</title>
 <style>
   html,body{margin:0;height:100%;background:#05030f;overflow:hidden;touch-action:none}
   canvas{display:block;width:100%;height:100%;object-fit:contain}
 </style></head>
 <body>
-<canvas id="c" width="640" height="480" tabindex="0" aria-label="Neon Racer game. Use left and right arrow keys to steer."></canvas>
+<canvas id="c" width="640" height="480" tabindex="0" aria-label="Car Race game. Use left and right arrow keys to steer."></canvas>
 <script>
 (() => {
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
@@ -115,7 +115,7 @@
     if (state !== 'play' || paused) {
       ctx.fillStyle = 'rgba(5,3,15,.74)'; ctx.fillRect(0, 0, W, H);
       glow('#ff3dd0', 20); ctx.fillStyle = '#ffe14d'; ctx.font = 'bold 54px system-ui';
-      ctx.fillText(paused ? 'PAUSED' : state === 'menu' ? 'NEON RACER' : 'CRASH!', W / 2, 150); ctx.shadowBlur = 0;
+      ctx.fillText(paused ? 'PAUSED' : state === 'menu' ? 'CAR RACE' : 'CRASH!', W / 2, 150); ctx.shadowBlur = 0;
       ctx.fillStyle = '#fff'; ctx.font = '22px system-ui';
       if (state === 'over') ctx.fillText('Score: ' + Math.floor(score) + (score >= best && score > 0 ? '  (new best!)' : ''), W / 2, 195);
       ctx.fillText(paused ? 'Press P or tap to continue' : 'Press Space / tap to ' + (state === 'menu' ? 'start' : 'race again'), W / 2, 240);

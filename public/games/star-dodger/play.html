@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Star Dodger</title>
+<title>Star Race</title>
 <style>
   html,body{margin:0;height:100%;background:#050818;overflow:hidden;touch-action:none;font-family:system-ui,sans-serif}
   canvas{display:block;width:100%;height:100%}
@@ -97,7 +97,7 @@
     ctx.textAlign = 'center';
     if (state !== 'play') {
       ctx.fillStyle = 'rgba(5,8,24,.7)'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#ffcf33'; ctx.font = 'bold 48px system-ui'; ctx.fillText(state === 'menu' ? 'STAR DODGER' : 'GAME OVER', W / 2, 190);
+      ctx.fillStyle = '#ffcf33'; ctx.font = 'bold 48px system-ui'; ctx.fillText(state === 'menu' ? 'STAR RACE' : 'GAME OVER', W / 2, 190);
       ctx.fillStyle = '#fff'; ctx.font = '22px system-ui';
       if (state === 'over') ctx.fillText('Score: ' + Math.floor(score), W / 2, 235);
       ctx.fillText('Press Space / tap to ' + (state === 'menu' ? 'start' : 'play again'), W / 2, 285);
