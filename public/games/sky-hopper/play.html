@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Sky Hopper</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1030;overflow:hidden;touch-action:none}
+  canvas{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100vh*.75));height:min(100vh,calc(100vw/.75));outline:none}
+</style></head>
+<body>
+<canvas id="c" width="480" height="640" tabindex="0" aria-label="Sky Hopper game. Use left and right arrow keys to steer. Press E for eggs and W for wardrobe on the menu."></canvas>
+<script>
+(() => {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const W = 480, H = 640, EGG_COST = 100, METER = 10;
+  const DEMO = /[?&]demo=1/.test(location.search);
+
+  // ---------- items ----------
+  const SKINS = [
+    { id: 'classic', name: 'Bluey', body: '#4db8ff', shape: 'blob', r: 'c' },
+    { id: 'frog', name: 'Froggy', body: '#5ee65e', shape: 'blob', r: 'c' },
+    { id: 'pinky', name: 'Pinky', body: '#ff7fb8', shape: 'blob', r: 'c' },
+    { id: 'cat', name: 'Kitty', body: '#ffa04d', shape: 'cat', r: 'c' },
+    { id: 'bunny', name: 'Bunny', body: '#f4f4ff', shape: 'bunny', r: 'r' },
+    { id: 'robot', name: 'Robo', body: '#a8b4c8', shape: 'robot', r: 'r' },
+    { id: 'ghost', name: 'Boo', body: '#e8f0ff', shape: 'ghost', r: 'r' },
+    { id: 'alien', name: 'Zorp', body: '#9cff4d', shape: 'alien', r: 'e' },
+    { id: 'golden', name: 'Goldie', body: '#ffd34d', shape: 'blob', r: 'e' },
+  ];
+  const AURAS = [
+    { id: 'none', name: 'No aura', r: 'c' },
+    { id: 'blue', name: 'Blue glow', r: 'c' },
+    { id: 'pink', name: 'Pink glow', r: 'c' },
+    { id: 'gold', name: 'Golden ring', r: 'r' },
+    { id: 'fire', name: 'Fire aura', r: 'r' },
+    { id: 'rainbow', name: 'Rainbow aura', r: 'e' },
+  ];
+  const TRAILS = [
+    { id: 'none', name: 'No trail', r: 'c' },
+    { id: 'sparkles', name: 'Sparkles', r: 'c' },
+    { id: 'bubbles', name: 'Bubbles', r: 'c' },
+    { id: 'hearts', name: 'Hearts', r: 'r' },
+    { id: 'stars', name: 'Stars', r: 'r' },
+    { id: 'rainbow', name: 'Rainbow trail', r: 'e' },
+  ];
+  const ROWS = [{ key: 'skin', name: 'Skins', list: SKINS }, { key: 'aura', name: 'Auras', list: AURAS }, { key: 'trail', name: 'Trails', list: TRAILS }];
+  const RCOL = { c: '#9fe8b4', r: '#6cc8ff', e: '#ff7be8' }, RNAME = { c: 'Common', r: 'Rare', e: 'Epic' };
+
+  // ---------- save ----------
+  let save = { coins: 0, best: 0, owned: { skin: ['classic'], aura: ['none'], trail: ['none'] }, eq: { skin: 'classic', aura: 'none', trail: 'none' } };
+  try { const s = JSON.parse(localStorage.getItem('skyhopper-save')); if (s && s.owned && s.eq) save = Object.assign(save, s); } catch (e) {}
+  const store = () => { if (!DEMO) try { localStorage.setItem('skyhopper-save', JSON.stringify(save)); } catch (e) {} };
+  const itemOf = (key, id) => ROWS.find(r => r.key === key).list.find(i => i.id === id);
+
+  // ---------- state ----------
+  let state = DEMO ? 'play' : 'menu', paused = false, t = 0, demoWait = 0;
+  const hero = { x: W / 2, y: 0, vx: 0, vy: 0 };
+  let plats = [], cam = 0, startY = 0, maxH = 0, topY = 0, lastMile = 0, popup = { text: '', t: 0 }, earned = 0, parts = [], partT = 0, clouds = [];
+  for (let i = 0; i < 7; i++) clouds.push({ x: Math.random() * W, y: Math.random() * H, s: .6 + Math.random() * .9 });
+  const keys = {}; let pointerX = null, buttons = [];
+  let wd = { row: 0, col: 0 };
+  let egg = { phase: 'idle', t: 0, res: null, dupe: false, msg: '' };
+
+  function newGame() {
+    state = 'play'; paused = false; plats = []; cam = 0; maxH = 0; lastMile = 0; earned = 0; parts = [];
+    startY = H - 90; hero.x = W / 2; hero.y = startY - 20; hero.vx = 0; hero.vy = -720; topY = H - 60;
+    plats.push({ x: 0, y: H - 60, w: W, type: 'normal', dx: 0 });
+    topY = H - 60; fillPlats();
+  }
+  function fillPlats() {
+    while (topY > cam - 120) {
+      const d = Math.min(1, maxH / 15000), prev = plats[plats.length - 1];
+      topY -= 70 + d * 55 + Math.random() * 20;
+      const w = 74 - d * 14; const roll = Math.random();
+      let type = 'normal';
+      if (roll < .07) type = 'spring';
+      else if (roll < .07 + .08 + .18 * d && prev.type !== 'crumble') type = 'crumble';
+      else if (roll < .07 + .08 + .18 * d + .12 + .2 * d) type = 'moving';
+      plats.push({ x: Math.random() * (W - w), y: topY, w, type, dx: (Math.random() < .5 ? -1 : 1) * (50 + Math.random() * 60), hit: 0 });
+    }
+    plats = plats.filter(p => p.y < cam + H + 80 && !p.dead);
+  }
+  function gameOver() {
+    state = 'over'; if (maxH / METER > save.best) save.best = Math.floor(maxH / METER); store();
+    if (DEMO) { demoWait = 0; }
+  }
+  function award(n) { save.coins += n; earned += n; store(); }
+
+  // ---------- eggs ----------
+  function rollItem() {
+    const kind = (r => r < .4 ? 'skin' : r < .7 ? 'aura' : 'trail')(Math.random());
+    const list = ROWS.find(r => r.key === kind).list.filter(i => i.id !== 'none' && i.id !== 'classic');
+    const w = { c: 60, r: 30, e: 10 }; let tot = list.reduce((a, i) => a + w[i.r], 0), x = Math.random() * tot;
+    for (const i of list) { x -= w[i.r]; if (x <= 0) return { kind, item: i }; }
+    return { kind, item: list[0] };
+  }
+  function buyEgg() {
+    if (egg.phase === 'hatching') return;
+    if (save.coins < EGG_COST) { egg.msg = 'Not enough coins yet. Climb higher!'; return; }
+    save.coins -= EGG_COST; egg.res = rollItem(); egg.phase = 'hatching'; egg.t = 0; egg.msg = ''; egg.dupe = false; store();
+  }
+  function finishHatch() {
+    const { kind, item } = egg.res; egg.phase = 'reveal';
+    if (save.owned[kind].includes(item.id)) { egg.dupe = true; save.coins += 30; }
+    else { save.owned[kind].push(item.id); save.eq[kind] = item.id; }
+    store();
+  }
+
+  // ---------- input ----------
+  const toGame = ev => { const r = cv.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H); return { x: (ev.clientX - (r.left + r.width / 2)) / s + W / 2, y: (ev.clientY - (r.top + r.height / 2)) / s + H / 2 }; };
+  cv.addEventListener('pointerdown', e => {
+    cv.focus(); const p = toGame(e);
+    if (state === 'play') { if (paused) paused = false; pointerX = p.x; return; }
+    for (const b of buttons) if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { b.fn(); return; }
+  });
+  cv.addEventListener('pointermove', e => { if (state === 'play' && (e.buttons || e.pointerType === 'touch')) pointerX = toGame(e).x; });
+  addEventListener('pointerup', () => pointerX = null);
+  addEventListener('blur', () => { if (state === 'play' && !DEMO) paused = true; });
+  addEventListener('keydown', e => {
+    const k = e.key.toLowerCase(); keys[k] = true;
+    if ([' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(k)) e.preventDefault();
+    if (state === 'play') { if (k === 'p') paused = !paused; return; }
+    if (state === 'menu' || state === 'over') {
+      if (k === ' ' || k === 'enter') newGame(); else if (k === 'e') go('eggs'); else if (k === 'w') go('wardrobe');
+    } else if (state === 'eggs') {
+      if (k === ' ' || k === 'enter') { if (egg.phase === 'hatching') return; buyEgg(); } else if (k === 'escape' || k === 'b') go('menu');
+    } else if (state === 'wardrobe') {
+      if (k === 'escape' || k === 'b') go('menu');
+      else if (k === 'arrowup') { wd.row = (wd.row + 2) % 3; wd.col = Math.min(wd.col, ROWS[wd.row].list.length - 1); }
+      else if (k === 'arrowdown') { wd.row = (wd.row + 1) % 3; wd.col = Math.min(wd.col, ROWS[wd.row].list.length - 1); }
+      else if (k === 'arrowleft') wd.col = (wd.col + ROWS[wd.row].list.length - 1) % ROWS[wd.row].list.length;
+      else if (k === 'arrowright') wd.col = (wd.col + 1) % ROWS[wd.row].list.length;
+      else if (k === ' ' || k === 'enter') equipAt(wd.row, wd.col);
+    }
+  });
+  addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+  function go(s) { state = s; if (s === 'eggs') { egg.phase = 'idle'; egg.msg = ''; } }
+  function equipAt(row, col) { const r = ROWS[row], it = r.list[col]; if (save.owned[r.key].includes(it.id)) { save.eq[r.key] = it.id; store(); } }
+
+  // ---------- autopilot (demo) ----------
+  function autopilot() {
+    let best = null, bd = 1e9;
+    for (const p of plats) {
+      if (p.dead || p.type === 'crumble') continue;
+      const dy = hero.y - p.y; if (dy < -90 || dy > 170) continue;
+      const cx = p.x + p.w / 2, d = Math.abs(cx - hero.x) + (dy < 0 ? 40 : 0);
+      if (d < bd) { bd = d; best = cx; }
+    }
+    pointerX = best === null ? hero.x : best;
+  }
+
+  // ---------- update ----------
+  function spawnPart(dt) {
+    const tr = save.eq.trail; if (tr === 'none') return;
+    partT -= dt; if (partT > 0) return; partT = tr === 'rainbow' ? .02 : .05;
+    parts.push({ x: hero.x + (Math.random() - .5) * 18, y: hero.y + 12 + Math.random() * 8, life: 0, max: tr === 'rainbow' ? .7 : .9, k: tr, h: t * 240 % 360, vy: tr === 'bubbles' ? -30 : 20 });
+  }
+  function update(dt) {
+    t += dt;
+    clouds.forEach(c => { c.y += 8 * dt * c.s; if (c.y > H + 40) { c.y = -40; c.x = Math.random() * W; } });
+    if (state === 'over' && DEMO) { demoWait += dt; if (demoWait > 1.5) newGame(); }
+    if (state === 'eggs' && egg.phase === 'hatching') { egg.t += dt; if (egg.t > 1.8) finishHatch(); }
+    parts.forEach(p => { p.life += dt; p.y += p.vy * dt; }); parts = parts.filter(p => p.life < p.max);
+    popup.t = Math.max(0, popup.t - dt);
+    if (state !== 'play' || paused) return;
+    if (DEMO) autopilot();
+    const left = keys['arrowleft'] || keys['a'], right = keys['arrowright'] || keys['d'];
+    let dir = (right ? 1 : 0) - (left ? 1 : 0);
+    if (pointerX !== null && !dir) { const dx = pointerX - hero.x; dir = Math.abs(dx) < 8 ? 0 : Math.sign(dx); }
+    hero.vx += (dir * 270 - hero.vx) * Math.min(1, 9 * dt);
+    hero.x += hero.vx * dt; if (hero.x < -10) hero.x = W + 10; if (hero.x > W + 10) hero.x = -10;
+    const prevBottom = hero.y + 17; hero.vy += 1500 * dt; hero.y += hero.vy * dt;
+    if (hero.vy > 0) for (const p of plats) {
+      if (p.dead) continue;
+      if (prevBottom <= p.y + 4 && hero.y + 17 >= p.y && hero.x + 12 > p.x && hero.x - 12 < p.x + p.w) {
+        hero.y = p.y - 17; hero.vy = p.type === 'spring' ? -1150 : -720; p.hit = .25;
+        if (p.type === 'crumble') p.crumble = .25; break;
+      }
+    }
+    for (const p of plats) {
+      if (p.type === 'moving') { p.x += p.dx * dt; if (p.x < 0 || p.x + p.w > W) { p.dx = -p.dx; p.x = Math.max(0, Math.min(W - p.w, p.x)); } }
+      if (p.crumble > 0) { p.crumble -= dt; if (p.crumble <= 0) p.dead = true; }
+      if (p.hit > 0) p.hit -= dt;
+    }
+    if (hero.y - cam < H * .4) cam = hero.y - H * .4;
+    maxH = Math.max(maxH, startY - 20 - hero.y);
+    const m = Math.floor(maxH / METER), mile = Math.floor(m / 100);
+    while (lastMile < mile) { lastMile++; award(10); popup = { text: '+10 coins!  ' + (lastMile * 100) + ' m', t: 2 }; }
+    spawnPart(dt); fillPlats();
+    if (hero.y - cam > H + 40) gameOver();
+  }
+
+  // ---------- drawing ----------
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+  function drawAura(x, y, id, s, tt) {
+    if (id === 'none') return;
+    const col = { blue: '90,190,255', pink: '255,120,190', gold: '255,210,60', fire: '255,120,30' }[id];
+    const R = 44 * s;
+    ctx.save();
+    if (id === 'rainbow') { const h = tt * 200 % 360; const g = ctx.createRadialGradient(x, y, 4, x, y, R); g.addColorStop(0, `hsla(${h},100%,65%,.65)`); g.addColorStop(1, `hsla(${(h + 90) % 360},100%,60%,0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.strokeStyle = `hsla(${(h + 180) % 360},100%,70%,.8)`; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.arc(x, y, R * .72 + Math.sin(tt * 5) * 2, 0, 7); ctx.stroke(); }
+    else {
+      const g = ctx.createRadialGradient(x, y, 4, x, y, R); g.addColorStop(0, `rgba(${col},.6)`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
+      if (id === 'gold') { ctx.strokeStyle = 'rgba(255,225,90,.9)'; ctx.lineWidth = 3.5 * s; ctx.beginPath(); ctx.arc(x, y, R * .7 + Math.sin(tt * 6) * 2, 0, 7); ctx.stroke(); }
+      if (id === 'fire') { ctx.fillStyle = 'rgba(255,170,40,.85)'; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + tt * 2, f = 10 + Math.sin(tt * 12 + i) * 5; const bx = x + Math.cos(a) * 22 * s, by = y + Math.sin(a) * 22 * s; ctx.beginPath(); ctx.moveTo(bx - 4 * s, by); ctx.lineTo(bx + Math.cos(a) * f * s, by + Math.sin(a) * f * s - 4 * s); ctx.lineTo(bx + 4 * s, by); ctx.fill(); } }
+    }
+    ctx.restore();
+  }
+  function drawHero(x, y, id, s = 1, look = 0) {
+    const sk = itemOf('skin', id) || SKINS[0];
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.fillStyle = sk.body; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2;
+    const sh = sk.shape;
+    if (sh === 'cat') { for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 15, -10); ctx.lineTo(sx * 13, -26); ctx.lineTo(sx * 3, -16); ctx.closePath(); ctx.fill(); ctx.stroke(); } }
+    if (sh === 'bunny') { for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sx * 8, -27, 5, 14, sx * .12, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffb3d0'; ctx.beginPath(); ctx.ellipse(sx * 8, -27, 2.3, 9, sx * .12, 0, 7); ctx.fill(); ctx.fillStyle = sk.body; } }
+    if (sh === 'robot') { ctx.beginPath(); ctx.moveTo(0, -17); ctx.lineTo(0, -27); ctx.stroke(); ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(0, -29, 4, 0, 7); ctx.fill(); ctx.fillStyle = sk.body; }
+    if (sh === 'alien') { for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 8, -14); ctx.lineTo(sx * 14, -28); ctx.stroke(); ctx.fillStyle = '#ff7be8'; ctx.beginPath(); ctx.arc(sx * 14, -29, 4, 0, 7); ctx.fill(); } ctx.fillStyle = sk.body; }
+    if (sh === 'ghost') { ctx.globalAlpha = .92; ctx.beginPath(); ctx.arc(0, -2, 17, Math.PI, 0); ctx.lineTo(17, 17); for (let i = 0; i < 3; i++) { ctx.quadraticCurveTo(17 - i * 11.3 - 5.6, 10, 17 - (i + 1) * 11.3, 17); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; }
+    else if (sh === 'robot') { rr(-17, -17, 34, 34, 6); ctx.fill(); ctx.stroke(); }
+    else if (sh === 'alien') { ctx.beginPath(); ctx.ellipse(0, 0, 19, 17, 0, 0, 7); ctx.fill(); ctx.stroke(); }
+    else { rr(-17, -17, 34, 34, 15); ctx.fill(); ctx.stroke(); }
+    if (id === 'golden') { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-8, -9, 5, 3, -.6, 0, 7); ctx.fill(); }
+    if (sh === 'robot') { ctx.fillStyle = '#0d1530'; rr(-12, -8, 24, 10, 4); ctx.fill(); ctx.fillStyle = '#4dffe0'; ctx.fillRect(-8 + look * 2, -5, 5, 4); ctx.fillRect(3 + look * 2, -5, 5, 4); }
+    else {
+      ctx.fillStyle = '#fff'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * 6.5, -3, sh === 'alien' ? 6 : 5, 0, 7); ctx.fill(); }
+      ctx.fillStyle = '#10163a'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * 6.5 + look * 2, -2.5, 2.6, 0, 7); ctx.fill(); }
+    }
+    ctx.strokeStyle = '#10163a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 6, 5, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+    ctx.restore();
+  }
+  function drawPart(p, camY) {
+    const a = 1 - p.life / p.max, x = p.x, y = p.y - camY; ctx.save(); ctx.globalAlpha = Math.max(0, a);
+    if (p.k === 'sparkles') { ctx.fillStyle = p.life % .2 < .1 ? '#fff' : '#ffe680'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.fillText('✦', x, y); }
+    else if (p.k === 'bubbles') { ctx.strokeStyle = '#bfe9ff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 3 + p.life * 6, 0, 7); ctx.stroke(); }
+    else if (p.k === 'hearts') { ctx.fillStyle = '#ff5c9c'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center'; ctx.fillText('♥', x, y); }
+    else if (p.k === 'stars') { ctx.fillStyle = '#ffd84d'; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center'; ctx.fillText('★', x, y); }
+    else if (p.k === 'rainbow') { ctx.fillStyle = `hsl(${p.h},100%,60%)`; ctx.beginPath(); ctx.arc(x, y, 7 * a + 1, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  function btn(x, y, w, h, label, fn, col = '#ffcf33', txt = '#111', focus = false) {
+    buttons.push({ x, y, w, h, fn });
+    ctx.fillStyle = col; rr(x, y, w, h, 14); ctx.fill();
+    if (focus) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; rr(x, y, w, h, 14); ctx.stroke(); }
+    ctx.fillStyle = txt; ctx.font = 'bold 22px system-ui'; ctx.textAlign = 'center'; ctx.fillText(label, x + w / 2, y + h / 2 + 8);
+  }
+  function sky(h) {
+    const k = Math.min(1, h / 40000), g = ctx.createLinearGradient(0, 0, 0, H);
+    const c1 = [Math.round(60 - 45 * k), Math.round(160 - 130 * k), Math.round(240 - 150 * k)], c2 = [Math.round(150 - 100 * k), Math.round(215 - 170 * k), Math.round(255 - 140 * k)];
+    g.addColorStop(0, `rgb(${c1})`); g.addColorStop(1, `rgb(${c2})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (k > .25) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, (k - .25) * 2)})`; for (let i = 0; i < 40; i++) ctx.fillRect((i * 97) % W, (i * 53 + 7) % H, 2, 2); }
+    ctx.fillStyle = `rgba(255,255,255,${.85 - .6 * k})`;
+    clouds.forEach(c => { ctx.beginPath(); ctx.ellipse(c.x, c.y, 38 * c.s, 14 * c.s, 0, 0, 7); ctx.ellipse(c.x + 22 * c.s, c.y + 4 * c.s, 26 * c.s, 11 * c.s, 0, 0, 7); ctx.ellipse(c.x - 24 * c.s, c.y + 4 * c.s, 24 * c.s, 10 * c.s, 0, 0, 7); ctx.fill(); });
+  }
+  function title(text, y, size = 46) { ctx.save(); ctx.textAlign = 'center'; ctx.font = `900 ${size}px system-ui`; ctx.lineWidth = 7; ctx.strokeStyle = '#1b2a6b'; ctx.strokeText(text, W / 2, y); ctx.fillStyle = '#ffe14d'; ctx.fillText(text, W / 2, y); ctx.restore(); }
+  function coinsBar() { ctx.fillStyle = 'rgba(10,16,48,.55)'; rr(W - 150, 10, 140, 34, 17); ctx.fill(); ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.arc(W - 132, 27, 10, 0, 7); ctx.fill(); ctx.fillStyle = '#9a6b00'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText('$', W - 132, 32); ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'right'; ctx.fillText(save.coins, W - 20, 33); }
+
+  function drawPlay() {
+    sky(maxH);
+    for (const p of plats) {
+      const y = p.y - cam; if (y < -30 || y > H + 30) continue;
+      const sq = p.hit > 0 ? 3 : 0;
+      ctx.fillStyle = p.type === 'moving' ? '#4db8ff' : p.type === 'crumble' ? '#c58b5a' : '#5ee08a'; rr(p.x, y + sq, p.w, 13 - sq, 6); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(p.x + 4, y + 9, p.w - 8, 3);
+      if (p.type === 'crumble') { ctx.strokeStyle = '#7a4d28'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x + p.w * .3, y); ctx.lineTo(p.x + p.w * .4, y + 12); ctx.moveTo(p.x + p.w * .7, y); ctx.lineTo(p.x + p.w * .6, y + 12); ctx.stroke(); }
+      if (p.type === 'spring') { ctx.strokeStyle = '#ff4d4d'; ctx.lineWidth = 4; const cx = p.x + p.w / 2, hh = p.hit > 0 ? 4 : 12; ctx.beginPath(); ctx.moveTo(cx - 8, y); for (let i = 0; i < 4; i++) { ctx.lineTo(cx + 8, y - hh * (i + .5) / 4); ctx.lineTo(cx - 8, y - hh * (i + 1) / 4); } ctx.stroke(); }
+    }
+    parts.forEach(p => drawPart(p, cam));
+    const hy = hero.y - cam; if (hero.y - cam < H + 60) { drawAura(hero.x, hy, save.eq.aura, 1, t); drawHero(hero.x, hy, save.eq.skin, 1, Math.max(-1, Math.min(1, hero.vx / 200))); if (hero.x < 20) drawHero(hero.x + W, hy, save.eq.skin, 1); if (hero.x > W - 20) drawHero(hero.x - W, hy, save.eq.skin, 1); }
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(10,16,48,.7)'; ctx.lineWidth = 4; ctx.font = 'bold 24px system-ui'; ctx.textAlign = 'left';
+    const txt = Math.floor(maxH / METER) + ' m'; ctx.strokeText(txt, 14, 34); ctx.fillText(txt, 14, 34);
+    ctx.font = 'bold 14px system-ui'; ctx.strokeText('Best: ' + save.best + ' m', 14, 54); ctx.fillText('Best: ' + save.best + ' m', 14, 54);
+    if (!DEMO) coinsBar();
+    if (popup.t > 0) { ctx.textAlign = 'center'; ctx.font = '900 30px system-ui'; ctx.globalAlpha = Math.min(1, popup.t); ctx.strokeStyle = '#1b2a6b'; ctx.lineWidth = 6; ctx.strokeText(popup.text, W / 2, 130 - (2 - popup.t) * 20); ctx.fillStyle = '#ffe14d'; ctx.fillText(popup.text, W / 2, 130 - (2 - popup.t) * 20); ctx.globalAlpha = 1; }
+    if (paused) { ctx.fillStyle = 'rgba(8,12,40,.7)'; ctx.fillRect(0, 0, W, H); title('PAUSED', 300); ctx.fillStyle = '#fff'; ctx.font = '20px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Press P or tap to continue', W / 2, 350); }
+  }
+  function drawMenu() {
+    sky(0); buttons = [];
+    title('SKY HOPPER', 120, 50);
+    const by = 250 + Math.sin(t * 4) * 10; drawAura(W / 2, by, save.eq.aura, 1.5, t); drawHero(W / 2, by, save.eq.skin, 1.6);
+    ctx.fillStyle = '#5ee08a'; rr(W / 2 - 50, 292, 100, 14, 7); ctx.fill();
+    coinsBar();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#10163a';
+    if (state === 'over') { ctx.font = 'bold 26px system-ui'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1b2a6b'; ctx.lineWidth = 5; const l1 = 'You climbed ' + Math.floor(maxH / METER) + ' m!'; ctx.strokeText(l1, W / 2, 345); ctx.fillText(l1, W / 2, 345); ctx.font = 'bold 18px system-ui'; const l2 = 'Coins earned: ' + earned + '   ·   Best: ' + save.best + ' m'; ctx.strokeText(l2, W / 2, 372); ctx.fillText(l2, W / 2, 372); }
+    btn(120, 395, 240, 56, state === 'over' ? '▶  Play again' : '▶  Play', newGame, '#ffcf33', '#111', true);
+    btn(120, 465, 114, 50, '🥚 Eggs', () => go('eggs'), '#ff9bd2');
+    btn(246, 465, 114, 50, '👕 Wardrobe', () => go('wardrobe'), '#9ad0ff');
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(10,16,48,.8)'; ctx.lineWidth = 4; ctx.font = '15px system-ui';
+    for (const [i, l] of ['← → or A D to move · Space = play · E = eggs · W = wardrobe', 'Touch: press and drag left or right', 'Every 100 m = 10 coins. 100 coins = 1 egg!'].entries()) { ctx.strokeText(l, W / 2, 555 + i * 22); ctx.fillText(l, W / 2, 555 + i * 22); }
+  }
+  function drawEggShape(cx, cy, s, rot, cracks) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(s, s);
+    ctx.fillStyle = '#fff3d6'; ctx.strokeStyle = '#c9a76b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(0, 0, 52, 66, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff9bd2'; for (const [x, y, r] of [[-20, -20, 9], [18, -34, 7], [24, 8, 10], [-26, 22, 8], [4, 34, 6], [-4, -4, 6]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+    if (cracks > 0) { ctx.strokeStyle = '#6b4a1e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-40, -6); ctx.lineTo(-20, 6); ctx.lineTo(-8, -8); ctx.lineTo(8, 8); ctx.lineTo(22, -6); ctx.lineTo(40, 6); ctx.stroke(); }
+    ctx.restore();
+  }
+  function itemIcon(key, it, cx, cy, s, tt, own = true) {
+    ctx.save(); if (!own) ctx.globalAlpha = .28;
+    if (key === 'skin') drawHero(cx, cy, it.id, s * .9);
+    else if (key === 'aura') { drawAura(cx, cy, it.id, s * .9, tt); drawHero(cx, cy, 'classic', s * .65); }
+    else { drawHero(cx, cy - 4 * s, 'classic', s * .55); if (it.id !== 'none') { const fake = { x: cx, y: cy + 14 * s, life: (tt * 1.3) % .6, max: 1, k: it.id, h: tt * 240 % 360, vy: 0 }; for (let i = -1; i <= 1; i++) drawPart({ ...fake, x: cx + i * 12 * s, life: ((tt * 1.3 + i * .2) % .8 + .8) % .8 }, 0); } }
+    ctx.restore();
+  }
+  function drawEggs() {
+    sky(8000); buttons = []; coinsBar(); title('EGG SHOP', 78, 40);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(10,16,48,.8)'; ctx.lineWidth = 4;
+    if (egg.phase === 'idle') {
+      drawEggShape(W / 2, 250, 1.35, Math.sin(t * 2) * .05, 0);
+      ctx.font = 'bold 18px system-ui'; for (const [i, l] of ['Hatch an egg to find a skin, an aura or a trail!', 'A double gives you 30 coins back.'].entries()) { ctx.strokeText(l, W / 2, 380 + i * 24); ctx.fillText(l, W / 2, 380 + i * 24); }
+    } else if (egg.phase === 'hatching') {
+      const k = egg.t / 1.8; drawEggShape(W / 2, 250, 1.35 + k * .15, Math.sin(egg.t * 26) * (.05 + k * .25), k > .55 ? 1 : 0);
+      ctx.font = 'bold 22px system-ui'; ctx.strokeText('Hatching...', W / 2, 390); ctx.fillText('Hatching...', W / 2, 390);
+      if (k > .75) { ctx.fillStyle = `rgba(255,255,255,${(k - .75) * 3})`; ctx.fillRect(0, 0, W, H); }
+    } else {
+      const { kind, item } = egg.res; const rc = RCOL[item.r];
+      ctx.fillStyle = 'rgba(10,16,48,.7)'; rr(90, 130, 300, 250, 22); ctx.fill(); ctx.strokeStyle = rc; ctx.lineWidth = 4; rr(90, 130, 300, 250, 22); ctx.stroke();
+      ctx.save(); ctx.translate(W / 2, 245); ctx.scale(2.4, 2.4); ctx.translate(-W / 2, -245); itemIcon(kind, item, W / 2, 245, 1, t); ctx.restore();
+      ctx.fillStyle = rc; ctx.font = 'bold 18px system-ui'; ctx.fillText(RNAME[item.r].toUpperCase() + ' ' + kind.toUpperCase(), W / 2, 330);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 26px system-ui'; ctx.fillText(item.name, W / 2, 362);
+      ctx.font = 'bold 18px system-ui'; ctx.strokeStyle = 'rgba(10,16,48,.8)'; ctx.lineWidth = 4; const m = egg.dupe ? 'You already had it: +30 coins back!' : 'New! Equipped.'; ctx.strokeText(m, W / 2, 408); ctx.fillStyle = egg.dupe ? '#ffe14d' : '#9fe8b4'; ctx.fillText(m, W / 2, 408);
+    }
+    if (egg.msg) { ctx.fillStyle = '#ffb3b3'; ctx.font = 'bold 18px system-ui'; ctx.strokeStyle = 'rgba(10,16,48,.8)'; ctx.lineWidth = 4; ctx.strokeText(egg.msg, W / 2, 440); ctx.fillText(egg.msg, W / 2, 440); }
+    const can = save.coins >= EGG_COST && egg.phase !== 'hatching';
+    btn(110, 470, 260, 56, `Buy egg  (${EGG_COST} coins)`, buyEgg, can ? '#ffcf33' : '#8a8fa8', '#111', can);
+    btn(160, 540, 160, 46, '← Back', () => go('menu'), '#9ad0ff');
+    ctx.fillStyle = '#fff'; ctx.font = '14px system-ui'; ctx.strokeStyle = 'rgba(10,16,48,.8)'; ctx.lineWidth = 3; ctx.strokeText('Space = buy · Esc = back', W / 2, 615); ctx.fillText('Space = buy · Esc = back', W / 2, 615);
+  }
+  function drawWardrobe() {
+    sky(8000); buttons = []; coinsBar(); title('WARDROBE', 70, 38);
+    drawAura(W / 2, 150, save.eq.aura, 1.2, t); drawHero(W / 2, 150, save.eq.skin, 1.5);
+    const tile = 48, gap = 4;
+    ROWS.forEach((row, ri) => {
+      const y = 222 + ri * 112, n = row.list.length, x0 = (W - (n * (tile + gap) - gap)) / 2;
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(10,16,48,.8)'; ctx.lineWidth = 4; ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'left'; ctx.strokeText(row.name, x0, y - 8); ctx.fillText(row.name, x0, y - 8);
+      row.list.forEach((it, ci) => {
+        const x = x0 + ci * (tile + gap), own = save.owned[row.key].includes(it.id), eq = save.eq[row.key] === it.id, sel = wd.row === ri && wd.col === ci;
+        buttons.push({ x, y, w: tile, h: tile, fn: () => { wd.row = ri; wd.col = ci; equipAt(ri, ci); } });
+        ctx.fillStyle = 'rgba(10,16,48,.55)'; rr(x, y, tile, tile, 10); ctx.fill();
+        if (own) { ctx.strokeStyle = RCOL[it.r]; ctx.lineWidth = 2; rr(x, y, tile, tile, 10); ctx.stroke(); }
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, tile, tile); ctx.clip(); itemIcon(row.key, it, x + tile / 2, y + tile / 2 + 2, .95, t, own); ctx.restore();
+        if (!own) { ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'center'; ctx.fillText('?', x + tile / 2, y + tile / 2 + 7); }
+        if (eq) { ctx.strokeStyle = '#ffe14d'; ctx.lineWidth = 4; rr(x - 1, y - 1, tile + 2, tile + 2, 11); ctx.stroke(); }
+        if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; rr(x - 4, y - 4, tile + 8, tile + 8, 13); ctx.stroke(); }
+      });
+    });
+    const row = ROWS[wd.row], it = row.list[wd.col], own = save.owned[row.key].includes(it.id);
+    ctx.textAlign = 'center'; ctx.fillStyle = own ? RCOL[it.r] : '#c8cce0'; ctx.strokeStyle = 'rgba(10,16,48,.8)'; ctx.lineWidth = 4; ctx.font = 'bold 18px system-ui';
+    const info = own ? `${it.name} (${RNAME[it.r]})${save.eq[row.key] === it.id ? ' - equipped' : ' - tap to equip'}` : 'Locked: find it in an egg!'; ctx.strokeText(info, W / 2, 566); ctx.fillText(info, W / 2, 566);
+    btn(160, 580, 160, 46, '← Back', () => go('menu'), '#9ad0ff');
+  }
+
+  function draw() {
+    buttons = state === 'play' ? [] : buttons;
+    if (state === 'play') drawPlay(); else if (state === 'eggs') drawEggs(); else if (state === 'wardrobe') drawWardrobe(); else if (state === 'over' && DEMO) drawPlay(); else drawMenu();
+    if (state === 'over' && DEMO) { ctx.fillStyle = 'rgba(8,12,40,.55)'; ctx.fillRect(0, 0, W, H); title('Nice hop!', 300); }
+  }
+
+  if (DEMO) newGame();
+  let last = performance.now();
+  (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); })(last);
+})();
+</script></body></html>

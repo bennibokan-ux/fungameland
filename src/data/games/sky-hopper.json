@@ -1,0 +1,25 @@
+﻿{
+  "title": "Sky Hopper",
+  "description": "Hop up on floating platforms, earn coins for every 100 meters and hatch eggs to unlock cool skins, auras and trails in this free jumping game.",
+  "about": "Sky Hopper is a jumping game. Your little hero bounces up from platform to platform, and you steer left and right. The higher you go, the more meters you score. Every 100 meters gives you 10 coins, and 100 coins buy an egg. Hatch it to find a new skin, a glowing aura or a sparkly trail. Some are common, some are rare and a few are epic. Your coins and items are saved in your browser.",
+  "howToPlay": [
+    "Press Space or tap Play to start. Your hero jumps by itself.",
+    "Steer left and right to land on the platforms. Leave the screen on one side and you come back on the other.",
+    "Green platforms are safe, blue ones move, and brown ones crumble after one jump. Red springs throw you very high.",
+    "Every 100 meters you get 10 coins.",
+    "Open the Eggs shop and buy an egg for 100 coins to win a new skin, aura or trail. Open the Wardrobe to wear them.",
+    "If you fall off the bottom of the screen, the game is over. Press P to pause."
+  ],
+  "goal": "Climb as high as you can, collect coins and unlock all the skins, auras and trails.",
+  "controls": [
+    { "key": "← →  or  A D", "action": "Steer left and right" },
+    { "key": "Space / Enter", "action": "Play, or buy an egg in the shop" },
+    { "key": "E / W", "action": "Open the Eggs shop / the Wardrobe from the menu" },
+    { "key": "P", "action": "Pause or continue" },
+    { "key": "Touch: drag", "action": "Steer on phones and tablets" }
+  ],
+  "tags": ["Jumping", "Endless", "Collect", "Singleplayer"],
+  "categories": ["arcade", "platformer", "skill"],
+  "date": "2026-12-18",
+  "aspect": "3 / 4"
+}
