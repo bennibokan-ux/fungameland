@@ -2,7 +2,7 @@
 interface Props { title: string; description: string; image?: string; type?: string; }
 const { title, description, image = '/og-default.png', type = 'website' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const fullTitle = title.includes('Fun Game Land') ? title : `${title} | Fun Game Land`;
+const fullTitle = title.includes('Benny Boss Games') ? title : `${title} | Benny Boss Games`;
 ---
 <!doctype html>
 <html lang="en">
@@ -13,7 +13,7 @@ const fullTitle = title.includes('Fun Game Land') ? title : `${title} | Fun Game
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta property="og:site_name" content="Fun Game Land" />
+    <meta property="og:site_name" content="Benny Boss Games" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
@@ -24,15 +24,15 @@ const fullTitle = title.includes('Fun Game Land') ? title : `${title} | Fun Game
   </head>
   <body>
     <header class="top">
-      <a class="logo" href="/" aria-label="Fun Game Land - home">
+      <a class="logo" href="/" aria-label="Benny Boss Games - home">
         <img src="/favicon.svg" alt="" width="42" height="42" />
-        <span class="wm"><b>FUN</b><i>GAME LAND</i></span>
+        <span class="wm"><b>BENNY BOSS</b><i>GAMES</i></span>
       </a>
       <nav><a href="/">All games</a><a href="/categories/">Categories</a><a href="/about/">About</a></nav>
     </header>
     <main><slot /></main>
     <footer>
-      <p>© {new Date().getFullYear()} Fun Game Land - Free Browser Games - Benny-B · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a></p>
+      <p>© {new Date().getFullYear()} Benny Boss Games - Free Browser Games - Benny-B · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a></p>
     </footer>
   </body>
 </html>

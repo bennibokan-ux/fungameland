@@ -3,13 +3,13 @@ import Base from '../layouts/Base.astro';
 import { games } from '../lib/games';
 import CategoryChips from '../components/CategoryChips.astro';
 const ld = {
-  '@context': 'https://schema.org', '@type': 'WebSite', name: 'Fun Game Land', url: 'https://fungameland.com/',
-  description: 'Free browser arcade games. No download, no sign-up.',
+  '@context': 'https://schema.org', '@type': 'WebSite', name: 'Benny Boss Games', url: 'https://bennybossgames.com/',
+  description: 'Free browser games. No download, no sign-up.',
 };
 ---
-<Base title="Fun Game Land - Free Online Arcade Games" description="Play free browser arcade games. No downloads, no sign-up: just open a game and play on your computer, tablet or phone.">
+<Base title="Benny Boss Games - Free Online Games" description="Play free browser games. No downloads, no sign-up: just open a game and play on your computer, tablet or phone.">
   <script type="application/ld+json" set:html={JSON.stringify(ld)} slot="head" />
-  <h1>Free Fun Arcade Games</h1>
+  <h1>Free Fun Games</h1>
   <p>Open a game and play instantly. Works on computer, tablet and phone.</p>
   <CategoryChips />
   <div class="grid">

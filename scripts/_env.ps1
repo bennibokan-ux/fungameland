@@ -3,5 +3,5 @@ $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Env
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 $ProjectName = "fungameland"
-$Domain = "fungameland.com"
+$Domain = "bennybossgames.com"
 function Fail($msg) { Write-Host "ERROR: $msg" -ForegroundColor Red; exit 1 }

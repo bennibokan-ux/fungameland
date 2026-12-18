@@ -1,12 +1,12 @@
 {
-  "name": "fungameland",
+  "name": "bennybossgames",
   "compatibility_date": "2026-12-16",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
   },
   "routes": [
-    { "pattern": "fungameland.com", "custom_domain": true },
-    { "pattern": "www.fungameland.com", "custom_domain": true }
+    { "pattern": "bennybossgames.com", "custom_domain": true },
+    { "pattern": "www.bennybossgames.com", "custom_domain": true }
   ]
 }

@@ -6,10 +6,10 @@ export function getStaticPaths() {
   return games.map((g) => ({ params: { slug: g.slug }, props: { game: g } }));
 }
 const { game } = Astro.props;
-const url = `https://fungameland.com/games/${game.slug}/`;
+const url = `https://bennybossgames.com/games/${game.slug}/`;
 const ld = {
   '@context': 'https://schema.org', '@type': 'VideoGame', name: game.title, description: game.description,
-  url, image: `https://fungameland.com/games/${game.slug}/cover.svg`, genre: game.tags, datePublished: game.date,
+  url, image: `https://bennybossgames.com/games/${game.slug}/cover.svg`, genre: game.tags, datePublished: game.date,
   gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any',
   author: { '@type': 'Person', name: 'Benni' }, inLanguage: 'en',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

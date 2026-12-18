@@ -1,4 +1,4 @@
-# Fun Game Land (fungameland.com)
+# Benny Boss Games (bennybossgames.com)
 
 Astro static site with free browser arcade games.
 
@@ -9,7 +9,7 @@ Astro static site with free browser arcade games.
 4. `.\scripts\deploy.ps1 "Add My Game"`
 
 ## One-time setup
-`.\scripts\setup.ps1` (GitHub + Cloudflare login, repo; already done). Publishing is `.\scripts\deploy.ps1`: Cloudflare Workers static assets, config in `wrangler.jsonc`, domains fungameland.com + www attached there.
+`.\scripts\setup.ps1` (GitHub + Cloudflare login, repo; already done). Publishing is `.\scripts\deploy.ps1`: Cloudflare Workers static assets, config in `wrangler.jsonc`, domains bennybossgames.com + www attached there.
 
 ## Local preview
 `npm run dev` -> http://localhost:4321
