@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Neon Racer</title>
+<style>
+  html,body{margin:0;height:100%;background:#05030f;overflow:hidden;touch-action:none}
+  canvas{display:block;width:100%;height:100%;object-fit:contain}
+</style></head>
+<body>
+<canvas id="c" width="640" height="480" tabindex="0" aria-label="Neon Racer game. Use left and right arrow keys to steer."></canvas>
+<script>
+(() => {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const W = 640, H = 480, ROAD = 320, RL = (W - ROAD) / 2, RR = RL + ROAD;
+  const DEMO = /[?&]demo=1/.test(location.search);
+  let state = 'menu', score = 0, lives = 3, speed = 0, dist = 0, boost = 0, flash = 0, demoWait = 0;
+  let best = +localStorage.getItem('neonracer-best') || 0;
+  const car = { x: W / 2, y: H - 90, w: 34, h: 60, inv: 0 };
+  let obs = [], orbs = [], spawnT = 0, orbT = 0, roadOff = 0, stars = [];
+  for (let i = 0; i < 60; i++) stars.push({ x: Math.random() * W, y: Math.random() * H * .55, s: Math.random() * 1.5 + .4 });
+  const keys = {}; let pointerX = null, paused = false;
+
+  addEventListener('keydown', e => {
+    const k = e.key.toLowerCase(); keys[k] = true;
+    if ([' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(k)) e.preventDefault();
+    if ((k === ' ' || k === 'enter') && state !== 'play') start();
+    else if (k === 'p' && state === 'play') paused = !paused;
+  });
+  addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+  addEventListener('blur', () => { if (state === 'play') paused = true; });
+  const toGame = ev => { const r = cv.getBoundingClientRect(); const s = Math.min(r.width / W, r.height / H); return (ev.clientX - (r.left + r.width / 2)) / s + W / 2; };
+  cv.addEventListener('pointerdown', e => { cv.focus(); if (state !== 'play') start(); else if (paused) paused = false; pointerX = toGame(e); });
+  cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') pointerX = toGame(e); });
+  addEventListener('pointerup', () => pointerX = null);
+
+  function start() { state = 'play'; paused = false; score = 0; lives = 3; speed = 240; dist = 0; boost = 0; obs = []; orbs = []; spawnT = 0; orbT = 1; car.x = W / 2; car.inv = 0; }
+  function over() { state = 'over'; if (!DEMO && score > best) { best = Math.floor(score); localStorage.setItem('neonracer-best', best); } }
+
+  function autopilot() {
+    let bx = car.x, bc = 1e9;
+    for (let x = RL + 30; x <= RR - 30; x += 12) {
+      let c = Math.abs(x - car.x) * .02;
+      for (const o of obs) { const dy = car.y - o.y; if (dy > -60 && dy < 240 && Math.abs(o.x - x) < o.w / 2 + 32) c += 100 + (240 - dy) * .2; }
+      for (const o of orbs) { const dy = car.y - o.y; if (dy > 0 && dy < 280) c -= Math.max(0, 36 - Math.abs(o.x - x)) * .2; }
+      if (c < bc) { bc = c; bx = x; }
+    }
+    pointerX = bx;
+  }
+
+  function update(dt) {
+    roadOff = (roadOff + speed * dt) % 60;
+    if (DEMO) { if (state !== 'play') { demoWait += dt; if (demoWait > 1.5) { demoWait = 0; start(); } } else autopilot(); }
+    if (state !== 'play' || paused) return;
+    speed = Math.min(620, speed + 9 * dt); boost = Math.max(0, boost - dt);
+    const sp = speed * (boost > 0 ? 1.35 : 1);
+    dist += sp * dt; score += sp * dt * .02;
+    const dir = (keys['arrowright'] || keys['d'] ? 1 : 0) - (keys['arrowleft'] || keys['a'] ? 1 : 0);
+    car.x += dir * 330 * dt;
+    if (pointerX !== null) car.x += Math.max(-330 * dt * 1.6, Math.min(330 * dt * 1.6, pointerX - car.x));
+    car.x = Math.max(RL + car.w / 2 + 4, Math.min(RR - car.w / 2 - 4, car.x));
+    car.inv = Math.max(0, car.inv - dt); flash = Math.max(0, flash - dt);
+    spawnT -= dt; orbT -= dt;
+    if (spawnT <= 0) {
+      spawnT = Math.max(.35, 1.0 - speed / 1000) * (.7 + Math.random() * .6);
+      const barrier = Math.random() < .3, w = barrier ? 70 + Math.random() * 50 : 34;
+      obs.push({ x: RL + w / 2 + 6 + Math.random() * (ROAD - w - 12), y: -70, w, h: barrier ? 22 : 60, barrier, hue: Math.floor(Math.random() * 3), v: barrier ? 0 : 60 + Math.random() * 60 });
+    }
+    if (orbT <= 0) { orbT = 1.2 + Math.random() * 1.5; orbs.push({ x: RL + 25 + Math.random() * (ROAD - 50), y: -30 }); }
+    for (const o of obs) { o.y += (sp - o.v) * dt; if (!car.inv && Math.abs(o.x - car.x) < (o.w + car.w) / 2 - 3 && Math.abs(o.y - car.y) < (o.h + car.h) / 2 - 4) { o.dead = true; lives--; car.inv = 1.6; flash = .25; speed = Math.max(220, speed * .6); if (lives <= 0) over(); } }
+    for (const o of orbs) { o.y += sp * dt; if (Math.hypot(o.x - car.x, o.y - car.y) < 30) { o.dead = true; score += 25; boost = 2.2; } }
+    obs = obs.filter(o => !o.dead && o.y < H + 80); orbs = orbs.filter(o => !o.dead && o.y < H + 40);
+  }
+
+  function glow(c, b) { ctx.shadowColor = c; ctx.shadowBlur = b; }
+  function drawCar(x, y, w, h, col) {
+    glow(col, 14); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 8); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#0a0620'; ctx.fillRect(x - w / 2 + 5, y - h / 2 + h * .22, w - 10, h * .22); ctx.fillRect(x - w / 2 + 5, y + h * .14, w - 10, h * .16);
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - w / 2 + 3, y - h / 2 + 2, 6, 4); ctx.fillRect(x + w / 2 - 9, y - h / 2 + 2, 6, 4);
+  }
+
+  function draw() {
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a0640'); g.addColorStop(.5, '#3b0a5c'); g.addColorStop(1, '#0a0420');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; stars.forEach(s => ctx.fillRect(s.x, s.y, s.s, s.s));
+    // side grid
+    ctx.strokeStyle = 'rgba(255,60,200,.35)'; ctx.lineWidth = 1;
+    for (let y = -60 + roadOff; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(RL, y); ctx.moveTo(RR, y); ctx.lineTo(W, y); ctx.stroke(); }
+    for (let x = 0; x <= RL; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let x = RR; x <= W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    // road
+    ctx.fillStyle = '#0b0818'; ctx.fillRect(RL, 0, ROAD, H);
+    glow('#00e5ff', 16); ctx.fillStyle = '#00e5ff'; ctx.fillRect(RL - 4, 0, 4, H); ctx.fillRect(RR, 0, 4, H); ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    for (let k = 1; k < 3; k++) for (let y = -60 + roadOff; y < H; y += 60) ctx.fillRect(RL + k * ROAD / 3 - 2, y, 4, 30);
+    // orbs
+    for (const o of orbs) { glow('#ffe14d', 18); ctx.fillStyle = '#ffe14d'; ctx.beginPath(); ctx.arc(o.x, o.y, 11, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(o.x - 3, o.y - 3, 3, 0, 7); ctx.fill(); }
+    // obstacles
+    const cols = ['#ff3d8b', '#ff9f1c', '#b266ff'];
+    for (const o of obs) {
+      if (o.barrier) { glow('#ff2a2a', 14); ctx.fillStyle = '#ff2a2a'; ctx.fillRect(o.x - o.w / 2, o.y - o.h / 2, o.w, o.h); ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; for (let sx = o.x - o.w / 2 + 6; sx < o.x + o.w / 2 - 8; sx += 20) ctx.fillRect(sx, o.y - 4, 10, 8); }
+      else drawCar(o.x, o.y, o.w, o.h, cols[o.hue]);
+    }
+    // player
+    if (state === 'play' || state === 'menu') {
+      if (boost > 0) { glow('#00e5ff', 20); ctx.fillStyle = '#00e5ff'; ctx.fillRect(car.x - 8, car.y + 30, 16, 20 + Math.random() * 16); ctx.shadowBlur = 0; }
+      if (!(car.inv > 0 && Math.floor(car.inv * 12) % 2)) drawCar(car.x, car.y, car.w, car.h, '#27f5a0');
+    }
+    if (flash > 0) { ctx.fillStyle = `rgba(255,40,40,${flash * 1.6})`; ctx.fillRect(0, 0, W, H); }
+    // HUD
+    ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui';
+    ctx.fillText('Score: ' + Math.floor(score), 14, 28); ctx.textAlign = 'right';
+    ctx.fillText('Best: ' + Math.floor(best), W - 14, 28); ctx.fillStyle = '#ff3d8b'; ctx.fillText('♥'.repeat(Math.max(lives, 0)), W - 14, 54);
+    ctx.fillStyle = '#9ff'; ctx.textAlign = 'left'; ctx.font = '16px system-ui'; ctx.fillText(Math.round(speed * (boost > 0 ? 1.35 : 1) / 3) + ' km/h' + (boost > 0 ? '  BOOST!' : ''), 14, 52);
+    ctx.textAlign = 'center';
+    if (state !== 'play' || paused) {
+      ctx.fillStyle = 'rgba(5,3,15,.74)'; ctx.fillRect(0, 0, W, H);
+      glow('#ff3dd0', 20); ctx.fillStyle = '#ffe14d'; ctx.font = 'bold 54px system-ui';
+      ctx.fillText(paused ? 'PAUSED' : state === 'menu' ? 'NEON RACER' : 'CRASH!', W / 2, 150); ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fff'; ctx.font = '22px system-ui';
+      if (state === 'over') ctx.fillText('Score: ' + Math.floor(score) + (score >= best && score > 0 ? '  (new best!)' : ''), W / 2, 195);
+      ctx.fillText(paused ? 'Press P or tap to continue' : 'Press Space / tap to ' + (state === 'menu' ? 'start' : 'race again'), W / 2, 240);
+      if (state === 'menu' && !DEMO) { ctx.font = '18px system-ui'; ctx.fillStyle = '#9ff'; ctx.fillText('← → or A D to steer · P to pause', W / 2, 290); ctx.fillText('Touch: drag left or right', W / 2, 318); ctx.fillStyle = '#ffe14d'; ctx.fillText('Grab yellow orbs for a speed boost and bonus points!', W / 2, 360); }
+    }
+  }
+
+  let last = performance.now();
+  (function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); })(last);
+})();
+</script></body></html>

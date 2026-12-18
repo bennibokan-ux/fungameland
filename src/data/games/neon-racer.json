@@ -1,0 +1,24 @@
+﻿{
+  "title": "Neon Racer",
+  "description": "Race down a glowing neon road, weave between cars and grab golden orbs for a speed boost in this free racing game.",
+  "about": "Neon Racer is a fast racing game on a glowing night road. Other cars and red barriers come at you, and the road gets faster the longer you drive. Steer your green car, grab the yellow orbs for a speed boost and bonus points, and see how far you can go. It works on a computer and on touch screens.",
+  "howToPlay": [
+    "Press Space (or tap the screen) to start the race.",
+    "Steer left and right to dodge the other cars and the red barriers.",
+    "Drive into yellow orbs to get a speed boost and 25 bonus points.",
+    "You have 3 lives. After a crash your car blinks and is safe for a moment.",
+    "The longer you drive, the faster it gets. Press P to pause."
+  ],
+  "goal": "Drive as far as you can without running out of lives and beat your best score.",
+  "controls": [
+    { "key": "← →  or  A D", "action": "Steer the car" },
+    { "key": "Space / Enter", "action": "Start or race again" },
+    { "key": "P", "action": "Pause or continue" },
+    { "key": "Touch: drag", "action": "Steer on phones and tablets" }
+  ],
+  "tags": ["Racing", "Neon", "Cars", "Singleplayer"],
+  "categories": ["racing", "arcade", "skill"],
+  "date": "2026-12-18",
+  "aspect": "4 / 3",
+  "popularity": 1
+}
