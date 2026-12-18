@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { games } from '../../lib/games';
+import { catBySlug } from '../../lib/categories';
 export function getStaticPaths() {
   return games.map((g) => ({ params: { slug: g.slug }, props: { game: g } }));
 }
@@ -19,7 +20,10 @@ const others = games.filter((g) => g.slug !== game.slug).slice(0, 4);
   <script type="application/ld+json" set:html={JSON.stringify(ld)} slot="head" />
   <p><a href="/">← All games</a></p>
   <h1>{game.title}</h1>
-  <div>{game.tags.map((t) => <span class="tag">{t}</span>)}</div>
+  <div>
+    {game.categories.map((s) => { const c = catBySlug(s); return c ? <a class="tag" href={`/category/${s}/`}>{c.emoji} {c.name}</a> : null; })}
+    {game.tags.map((t) => <span class="tag">{t}</span>)}
+  </div>
   <div class="player" id="player" style={`aspect-ratio:${game.aspect ?? '4 / 3'}`}>
     <iframe src={`/games/${game.slug}/play.html`} title={game.title} allow="fullscreen; gamepad" loading="eager"></iframe>
   </div>

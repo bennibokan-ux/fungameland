@@ -1,0 +1,19 @@
+---
+import { categories, gamesIn } from '../lib/categories';
+const { active } = Astro.props;
+---
+<div class="chips">
+  {categories.map((c) => {
+    const n = gamesIn(c.slug).length;
+    return n > 0
+      ? <a class={`chip ${active === c.slug ? 'on' : ''}`} href={`/category/${c.slug}/`}>{c.emoji} {c.name} <small>{n}</small></a>
+      : <span class="chip soon" title="Coming soon">{c.emoji} {c.name}</span>;
+  })}
+</div>
+<style>
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 22px; }
+  .chip { background:#1a1f3d; color:#f3f5ff; text-decoration:none; padding:6px 14px; border-radius:20px; font-weight:600; font-size:.92rem; border:2px solid transparent; }
+  a.chip:hover, .chip.on { border-color:#ffcf33; }
+  .chip small { color:#5ee6a8; margin-left:4px; }
+  .chip.soon { opacity:.45; cursor:default; }
+</style>

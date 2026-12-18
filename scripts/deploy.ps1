@@ -1,4 +1,4 @@
-# Build the site, commit + push to GitHub, and publish to Cloudflare Pages.
+# Build the site, commit + push to GitHub, and publish to Cloudflare (Workers static assets).
 # Usage: .\scripts\deploy.ps1 ["commit message"]   (-SkipGit to only publish)
 param([string]$Message = "Update site", [switch]$SkipGit)
 . "$PSScriptRoot\_env.ps1"
@@ -14,6 +14,8 @@ if (-not $SkipGit) {
   if ($LASTEXITCODE -ne 0) { Fail "git push failed" }
 }
 
-npx --yes wrangler pages deploy dist --project-name $ProjectName --branch main --commit-dirty=true
+$env:CI = "true"; $env:WRANGLER_HIDE_BANNER = "true"
+# Static site served by Cloudflare Workers static assets (config: wrangler.jsonc, domains included)
+npx --yes wrangler deploy
 if ($LASTEXITCODE -ne 0) { Fail "Cloudflare deploy failed" }
 Write-Host "Published: https://$Domain" -ForegroundColor Green

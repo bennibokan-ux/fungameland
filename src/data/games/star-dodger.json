@@ -16,6 +16,7 @@
     { "key": "Touch: drag", "action": "Move the ship on phones and tablets" }
   ],
   "tags": ["Arcade", "Space", "Dodge", "Singleplayer"],
+  "categories": ["arcade", "space", "skill"],
   "date": "2026-12-18",
   "aspect": "4 / 3"
 }

@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 $info = [ordered]@{
   title = $Title; description = "TODO short description (about 150 characters)."; about = "TODO longer description."
   howToPlay = @("TODO step 1"); goal = "TODO what to do to win."
-  controls = @(@{ key = "TODO"; action = "TODO" }); tags = @("Arcade"); date = (Get-Date -Format "yyyy-MM-dd"); aspect = "4 / 3"
+  controls = @(@{ key = "TODO"; action = "TODO" }); tags = @("Arcade"); categories = @("arcade"); date = (Get-Date -Format "yyyy-MM-dd"); aspect = "4 / 3"
 }
 $info | ConvertTo-Json -Depth 5 | Set-Content $json -Encoding utf8
 Write-Host "Created $dir (put play.html + cover.svg there) and $json (fill in the texts)." -ForegroundColor Green

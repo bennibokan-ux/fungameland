@@ -24,8 +24,11 @@ const fullTitle = title.includes('Fun Game Land') ? title : `${title} | Fun Game
   </head>
   <body>
     <header class="top">
-      <a class="logo" href="/">🎮 Fun Game Land</a>
-      <nav><a href="/">All games</a><a href="/about/">About</a></nav>
+      <a class="logo" href="/" aria-label="Fun Game Land - home">
+        <img src="/favicon.svg" alt="" width="42" height="42" />
+        <span class="wm"><b>FUN</b><i>GAME LAND</i></span>
+      </a>
+      <nav><a href="/">All games</a><a href="/categories/">Categories</a><a href="/about/">About</a></nav>
     </header>
     <main><slot /></main>
     <footer>
@@ -37,18 +40,26 @@ const fullTitle = title.includes('Fun Game Land') ? title : `${title} | Fun Game
 <style is:global>
   :root { --bg:#0f1226; --card:#1a1f3d; --text:#f3f5ff; --muted:#a9b0d6; --accent:#ffcf33; --accent2:#5ee6a8; }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; color:var(--text); line-height:1.6;
+    background: radial-gradient(900px 500px at 85% -5%, rgba(124,92,255,.28), transparent 60%), radial-gradient(700px 420px at -5% 10%, rgba(255,138,61,.16), transparent 60%), var(--bg); background-attachment:fixed; }
   a { color: var(--accent); }
-  .top { display:flex; justify-content:space-between; align-items:center; padding:14px 24px; background:#0a0c1c; border-bottom:2px solid var(--accent); flex-wrap:wrap; gap:8px; }
-  .logo { font-size:1.4rem; font-weight:800; text-decoration:none; color:var(--text); }
-  .top nav a { margin-left:18px; text-decoration:none; color:var(--muted); font-weight:600; }
-  .top nav a:hover { color:var(--accent); }
+  .top { display:flex; justify-content:space-between; align-items:center; padding:10px 24px; background:rgba(10,12,28,.85); backdrop-filter:blur(8px); position:sticky; top:0; z-index:10; border-bottom:1px solid #2b3160; flex-wrap:wrap; gap:8px; }
+  .top::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:3px; background:linear-gradient(90deg,#7c5cff,#ff8a3d,#ffcf33,#5ee6a8); }
+  .logo { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .logo img { border-radius:12px; transition:transform .2s; }
+  .logo:hover img { transform:rotate(-8deg) scale(1.08); }
+  .wm { display:flex; flex-direction:column; line-height:1; }
+  .wm b { font-size:1.55rem; font-weight:900; letter-spacing:.06em; background:linear-gradient(90deg,#ffe066,#ff8a3d); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .wm i { font-style:normal; font-size:.78rem; font-weight:800; letter-spacing:.32em; color:var(--text); margin-top:3px; }
+  .top nav a { margin-left:6px; text-decoration:none; color:var(--muted); font-weight:700; padding:7px 14px; border-radius:20px; }
+  .top nav a:hover { color:#111; background:var(--accent); }
   main { max-width:1000px; margin:0 auto; padding:24px 16px 48px; }
   footer { text-align:center; color:var(--muted); padding:24px 16px; border-top:1px solid #262b52; font-size:.9rem; }
   h1 { font-size:2rem; margin:.2em 0; } h2 { margin-top:1.6em; color:var(--accent); }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:18px; }
-  .card { background:var(--card); border-radius:14px; overflow:hidden; text-decoration:none; color:var(--text); border:2px solid transparent; transition:.15s; display:block; }
-  .card:hover { border-color:var(--accent); transform:translateY(-3px); }
+  .card { background:linear-gradient(180deg,#1f2550,#171b3a); border-radius:18px; overflow:hidden; text-decoration:none; color:var(--text); border:2px solid #2b3160; transition:.18s; display:block; box-shadow:0 6px 18px rgba(0,0,0,.3); }
+  .card:hover { border-color:var(--accent); transform:translateY(-5px) rotate(-.4deg); box-shadow:0 12px 28px rgba(255,207,51,.18); }
+  h1 { background:linear-gradient(90deg,#fff,#ffe066); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .card img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; background:#12163a; }
   .card div { padding:12px 14px 16px; } .card h3 { margin:0 0 4px; } .card p { margin:0; color:var(--muted); font-size:.92rem; }
   .tag { display:inline-block; background:#262b52; color:var(--accent2); padding:2px 10px; border-radius:20px; font-size:.8rem; margin:0 6px 6px 0; }

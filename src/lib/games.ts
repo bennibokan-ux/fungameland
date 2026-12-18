@@ -8,6 +8,7 @@ export interface Game {
   goal: string;
   controls: { key: string; action: string }[];
   tags: string[];
+  categories: string[];  // slugs from src/lib/categories.ts, e.g. ["arcade", "space"]
   date: string;          // YYYY-MM-DD
   aspect?: string;       // e.g. "4 / 3" (iframe aspect ratio)
 }
