@@ -7,7 +7,7 @@
   canvas{position:absolute;display:block;outline:none}
 </style></head>
 <body>
-<canvas id="c" width="800" height="450" tabindex="0" aria-label="Star Gunner platform shooter. Arrow keys or A D to run, W or Space to jump, J or X to shoot."></canvas>
+<canvas id="c" width="800" height="450" tabindex="0" aria-label="Star Gunner platform shooter. Arrow keys to run, jump and duck. Hold Space to shoot."></canvas>
 <script>
 (() => {
 'use strict';
@@ -111,10 +111,11 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 
 function readInput() {
   const left = keys.ArrowLeft || keys.KeyA || touch.left, right = keys.ArrowRight || keys.KeyD || touch.right;
-  const held = keys.ArrowUp || keys.KeyW || keys.Space || touch.jump;
-  const edge = pressed.ArrowUp || pressed.KeyW || pressed.Space || touchJumpEdge;
-  const fire = keys.KeyJ || keys.KeyX || keys.KeyZ || keys.KeyF || keys.KeyK || keys.Enter || touch.fire;
-  return { left: !!left, right: !!right, jump: !!held, edge: !!edge, fire: !!fire };
+  const held = keys.ArrowUp || keys.KeyW || touch.jump;
+  const edge = pressed.ArrowUp || pressed.KeyW || touchJumpEdge;
+  const fire = keys.Space || keys.KeyJ || keys.KeyX || keys.KeyZ || keys.KeyF || keys.KeyK || keys.Enter || touch.fire;
+  const down = keys.ArrowDown || keys.KeyS;
+  return { left: !!left, right: !!right, jump: !!held, edge: !!edge, fire: !!fire, down: !!down };
 }
 
 /* ---------- data ---------- */
@@ -290,12 +291,19 @@ function moveBody(b, dt) {
     if (s.x > b.x + b.w + 60 || s.x + s.w < b.x - 60) continue;
     if (ov(b, s)) { if (b.vy > 0) { b.y = s.y - b.h; b.onGround = true; } else if (b.vy < 0) b.y = s.y + s.h; b.vy = 0; }
   }
-  if (b.vy >= 0) for (const p of L.plats) if (ov(b, p) && prevBottom <= p.y + 3) { b.y = p.y - b.h; b.vy = 0; b.onGround = true; }
+  if (b.vy >= 0 && !(b.drop > 0)) for (const p of L.plats) if (ov(b, p) && prevBottom <= p.y + 3) { b.y = p.y - b.h; b.vy = 0; b.onGround = true; }
 }
 
 function updPlayer(dt, inp) {
   const sp = 200 * (1 + 0.05 * save.up.boots), jv = 720 * (1 + 0.02 * save.up.boots);
-  const ax = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+  P.duck = !!(inp.down && P.onGround);
+  if (P.duck && inp.edge) {
+    let onPlat = false;
+    for (const p of L.plats) if (P.x + P.w > p.x && P.x < p.x + p.w && Math.abs(P.y + P.h - p.y) < 3) onPlat = true;
+    if (onPlat) { P.drop = .25; P.y += 4; P.onGround = false; P.jbuf = 0; inp = Object.assign({}, inp, { edge: false }); }
+  }
+  if (P.drop > 0) P.drop -= dt;
+  const ax = ((inp.right ? 1 : 0) - (inp.left ? 1 : 0)) * (P.duck ? .35 : 1);
   P.vx += (ax * sp - P.vx) * Math.min(1, dt * (P.onGround ? 14 : 8));
   if (ax) P.face = ax;
   if (inp.edge) P.jbuf = .12; P.jbuf -= dt;
@@ -531,7 +539,7 @@ function star(c, r) {
 }
 function drawHero(cx, cy, r, skin, face, t, o) {
   o = o || {}; const c = ctx;
-  c.save(); c.translate(cx, cy); c.scale(face, 1); if (o.rot) c.rotate(o.rot);
+  c.save(); c.translate(cx, cy); c.scale(face, o.duck ? .75 : 1); if (o.rot) c.rotate(o.rot);
   if (skin.alpha) c.globalAlpha *= skin.alpha;
   const col = skin.rainbow ? 'hsl(' + ((t * 90) % 360) + ',85%,60%)' : skin.col;
   // gun (behind body edge)
@@ -668,7 +676,7 @@ function drawWorld() {
     if (!blink) {
       const air = !P.onGround, rot = air ? Math.max(-.35, Math.min(.35, P.vy / 1500)) * P.face : Math.sin(P.anim * 3) * .08 * (Math.abs(P.vx) > 20 ? 1 : 0);
       const bob = P.onGround && Math.abs(P.vx) > 20 ? -Math.abs(Math.sin(P.anim * 3)) * 2 : 0;
-      drawHero(P.x + P.w / 2, P.y + P.h / 2 + 1 + bob, 17, SKINS[save.skin], P.face, now, { rot, flash: P.flash > 0 });
+      drawHero(P.x + P.w / 2, P.y + P.h / 2 + 1 + bob + (P.duck ? 4 : 0), 17, SKINS[save.skin], P.face, now, { rot, flash: P.flash > 0, duck: P.duck });
     }
   }
   for (const p of L.parts) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.col; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); }
@@ -725,7 +733,7 @@ function sceneTitle() {
   btn(W / 2 - 115, 270, 230, 50, 'SHOP', () => { sfx.click(); setScene('shop'); }, { col: '#e8832a', size: 24 });
   soundBtn(W - 146, H - 44); coinBar();
   txt('Best: level ' + Math.max(1, save.maxLevel) + ' of 30', 20, 28, 18, '#fff', 'left');
-  txt('Arrows/AD run \u00B7 W/Space jump \u00B7 J/X shoot \u00B7 P pause', W / 2, H - 20, 14, '#fff');
+  txt('Arrows: run, jump, duck \u00B7 Space: shoot (hold) \u00B7 P pause \u00B7 P pause', W / 2, H - 20, 14, '#fff');
 }
 function sceneLevels() {
   menuBG(); ctx.fillStyle = 'rgba(10,6,30,.55)'; ctx.fillRect(0, 0, W, H);

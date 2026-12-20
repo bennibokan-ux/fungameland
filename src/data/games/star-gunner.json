@@ -13,8 +13,9 @@
   "goal": "Beat all 30 levels and every boss, and collect lots of coins to make your star super strong.",
   "controls": [
     { "key": "← →  or  A D", "action": "Run left and right" },
-    { "key": "W / ↑ / Space", "action": "Jump (hold for a higher jump)" },
-    { "key": "J / X / Z / F", "action": "Shoot (or click the mouse)" },
+    { "key": "↑  or  W", "action": "Jump (hold for a higher jump)" },
+    { "key": "↓  or  S", "action": "Duck. On a floating platform, press Jump while ducking to drop down" },
+    { "key": "Space (hold)", "action": "Shoot. You shoot only while you hold it. J, X and the mouse work too" },
     { "key": "P / Esc", "action": "Pause" },
     { "key": "M", "action": "Sound on or off" },
     { "key": "Touch: buttons", "action": "Move, jump and fire on phones and tablets" }
