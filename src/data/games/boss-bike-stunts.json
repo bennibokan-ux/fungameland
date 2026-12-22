@@ -13,8 +13,8 @@
   "controls": [
     { "key": "→  or  D", "action": "Gas" },
     { "key": "←  or  A", "action": "Brake" },
-    { "key": "↑  or  W", "action": "Tilt back" },
-    { "key": "↓  or  S", "action": "Tilt forward" },
+    { "key": "↑  or  W", "action": "Tilt back in the air, hold on the ground to ride on the back wheel (wheelie)" },
+    { "key": "↓  or  S", "action": "Tilt forward in the air, hold on the ground to ride on the front wheel (stoppie)" },
     { "key": "Space", "action": "Hop" },
     { "key": "R", "action": "Restart from checkpoint" },
     { "key": "P / Esc", "action": "Pause" },

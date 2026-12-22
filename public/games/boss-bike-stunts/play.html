@@ -227,6 +227,7 @@ function buildLevel(d) {
 }
 
 /* ============ PHYSICS ============ */
+const WK = { p: 150000, d: 12000, m: 110000, s: 0.85 }; window.__wk = WK;
 const GR = 1500, K = 230, C = 30, WR = 19, WH = 38, WY = 16, INERT = 620, POW = 1350, VMAX = 760;
 let lv = null;
 const gy = x => lv.gy(x);
@@ -278,6 +279,7 @@ function stepBike(b, dt, inp) {
   if (!b.crashed) {
     const ctl = (inp.fwd ? 1 : 0) - (inp.back ? 1 : 0);
     tq += ctl * (gnd ? 4600 : 6500);
+    if (gnd && ctl && inp.trick) { const rel = ctl < 0 ? -0.8 : WK.s, tgt = Math.atan(gs(b.x)) + rel; tq += clamp(WK.p * (tgt - b.a) - WK.d * b.w, -WK.m, WK.m) - ctl * 4600; }
     b.lean += (ctl - b.lean) * Math.min(1, dt * 10);
     tq -= b.w * (gnd ? 220 : (ctl ? 900 : 260));
     if (inp.hopNow && gnd && b.hopCd <= 0) { b.vy -= 380; b.w -= 0.4; b.hopCd = .35; b.hopped = true; }
@@ -301,6 +303,7 @@ const TB = {
 function touchHeld(name) { const b = TB[name]; for (const k in tpts) { const p = tpts[k]; if (Math.hypot(p.x - b.x, p.y - b.y) < b.r + 14) return true; } return false; }
 function inputs() {
   return {
+    trick: true,
     gas: !!(keys.ArrowRight || keys.KeyD || (touchUsed && touchHeld('gas'))),
     brake: !!(keys.ArrowLeft || keys.KeyA || (touchUsed && touchHeld('brake'))),
     back: !!(keys.ArrowUp || keys.KeyW || keys.KeyQ || (touchUsed && touchHeld('back'))),
