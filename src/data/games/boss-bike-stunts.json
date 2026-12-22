@@ -1,0 +1,27 @@
+{
+  "title": "Boss Bike Stunts",
+  "description": "Ride a stunt bike over ramps and gaps in a forest, an abandoned town, a dark castle and a crazy school. Collect coins and unlock cool skins!",
+  "about": "Boss Bike Stunts is a bike stunt game with 16 levels on 4 maps: Misty Forest, Abandoned Place, Dark Castle and Crazy School. Hit the gas, jump over gaps, balance your bike in the air and land on your wheels. Collect coins and boxes, earn up to 3 stars on every level, and spend your coins in the shop on 10 cool bike skins, from Green Racer to Lava and Rainbow. It works on a computer and on touch screens.",
+  "howToPlay": [
+    "Press Start, then pick a map and a level.",
+    "Hold Gas to ride. Use the tilt buttons to balance the bike in the air.",
+    "Jump over the gaps and land on both wheels. Do not land on your head!",
+    "Grab coins and boxes. Reach the finish gate fast to get 3 stars.",
+    "Spend your coins in the shop to unlock new bike skins."
+  ],
+  "goal": "Reach the finish of every level, collect the coins and boxes, earn 3 stars and unlock all the skins.",
+  "controls": [
+    { "key": "→  or  D", "action": "Gas" },
+    { "key": "←  or  A", "action": "Brake" },
+    { "key": "↑  or  W", "action": "Tilt back" },
+    { "key": "↓  or  S", "action": "Tilt forward" },
+    { "key": "Space", "action": "Hop" },
+    { "key": "R", "action": "Restart from checkpoint" },
+    { "key": "P / Esc", "action": "Pause" },
+    { "key": "Touch buttons", "action": "Gas, brake, tilt and hop on phones and tablets" }
+  ],
+  "tags": ["Racing", "Bike", "Stunts", "Skins", "Singleplayer"],
+  "categories": ["racing", "action", "skill", "arcade"],
+  "date": "2026-12-22",
+  "aspect": "16 / 9"
+}
