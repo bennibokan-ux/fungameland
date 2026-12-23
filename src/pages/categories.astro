@@ -1,18 +1,4 @@
 ---
-import Base from '../layouts/Base.astro';
-import { categories, gamesIn } from '../lib/categories';
+import Categories from '../views/Categories.astro';
 ---
-<Base title="Game Categories" description="Browse free browser games by category: arcade, action, puzzle, racing, space, sports and more.">
-  <h1>Game categories</h1>
-  <p>Pick a category. New games are added all the time.</p>
-  <div class="grid">
-    {categories.map((c) => {
-      const n = gamesIn(c.slug).length;
-      return n > 0 ? (
-        <a class="card" href={`/category/${c.slug}/`}><div><h3>{c.emoji} {c.name}</h3><p>{c.blurb}</p><p><b>{n}</b> {n === 1 ? 'game' : 'games'}</p></div></a>
-      ) : (
-        <div class="card" style="opacity:.5"><div><h3>{c.emoji} {c.name}</h3><p>{c.blurb}</p><p>Coming soon</p></div></div>
-      );
-    })}
-  </div>
-</Base>
+<Categories lang="en" />

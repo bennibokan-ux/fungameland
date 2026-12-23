@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import { games, loc, type Game } from '../lib/games';
+import { catBySlug, locCat } from '../lib/categories';
+import { ui, href, cover, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; game: Game; }
+const { lang, game: game0 } = Astro.props;
+const t = ui[lang];
+const game = loc(game0, lang);
+const url = `https://bennybossgames.com${href(lang, `/games/${game.slug}/`)}`;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'VideoGame', name: game.title, description: game.description,
+  url, image: `https://bennybossgames.com${cover(game.slug, lang)}`, genre: game.tags, datePublished: game.date,
+  gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any',
+  author: { '@type': 'Person', name: 'Benni' }, inLanguage: lang,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const [aw, ah] = (game.aspect ?? '4 / 3').split('/').map((n) => parseFloat(n));
+const ar = aw && ah ? (aw / ah).toFixed(4) : '1.3333';
+const others = games.filter((g) => g.slug !== game.slug).slice(0, 4).map((g) => loc(g, lang));
+---
+<Base title={t.gameTitle(game.title)} description={game.description} image={cover(game.slug, lang)} lang={lang} path={`/games/${game.slug}/`}>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} slot="head" />
+  <p><a href={href(lang, '/')}>{t.backArrow} {t.back}</a></p>
+  <h1>{game.title}</h1>
+  <div>
+    {game.categories.map((s) => { const c0 = catBySlug(s); const c = c0 && locCat(c0, lang); return c ? <a class="tag" href={href(lang, `/category/${s}/`)}>{c.emoji} {c.name}</a> : null; })}
+    {game.tags.map((x) => <span class="tag">{x}</span>)}
+  </div>
+  <div class="player" id="player" style={`aspect-ratio:${game.aspect ?? '4 / 3'};--ar:${ar}`}>
+    <iframe src={`/games/${game.slug}/play.html?lang=${lang}`} title={game.title} allow="fullscreen; gamepad" loading="eager"></iframe>
+  </div>
+  <button class="btn" id="fs" type="button"><span aria-hidden="true">⛶</span> {t.fullscreen}</button>
+  <p><small set:html={t.kbdHint} /></p>
+
+  {game.youtubeId && /^[\w-]{11}$/.test(game.youtubeId) && (<>
+    <h2>{t.watchH(game.title)}</h2>
+    <div class="video" data-id={game.youtubeId} data-title={t.videoTitle}>
+      <button type="button" class="vbtn" aria-label={t.videoPlayAria(game.title)}>
+        <img src={`https://i.ytimg.com/vi/${game.youtubeId}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
+        <span class="vplay" aria-hidden="true">▶</span>
+      </button>
+    </div>
+    <p><small>{t.videoNote} <a href={`https://www.youtube.com/watch?v=${game.youtubeId}`} rel="noopener">{t.openYT}</a></small></p>
+  </>)}
+
+  <h2>{t.aboutH(game.title)}</h2>
+  <p>{game.about}</p>
+
+  <h2>{t.howH}</h2>
+  <ol>{game.howToPlay.map((s) => <li>{s}</li>)}</ol>
+
+  <h2>{t.goalH}</h2>
+  <p>{game.goal}</p>
+
+  <h2>{t.controlsH}</h2>
+  <table><caption class="sr">{t.controlsCaption}</caption><thead class="sr"><tr><th scope="col">{t.colKey}</th><th scope="col">{t.colAction}</th></tr></thead><tbody>{game.controls.map((c) => <tr><td><kbd>{c.key}</kbd></td><td>{c.action}</td></tr>)}</tbody></table>
+
+  {others.length > 0 && (<>
+    <h2>{t.moreH}</h2>
+    <div class="grid">
+      {others.map((g) => (
+        <a class="card" href={href(lang, `/games/${g.slug}/`)}>
+          <img src={cover(g.slug, lang)} alt="" loading="lazy" />
+          <div><h3>{g.title}</h3><p>{g.description}</p></div>
+        </a>
+      ))}
+    </div>
+  </>)}
+  <style>
+    .video { position:relative; aspect-ratio:16/9; max-width:720px; background:#000; border-radius:12px; overflow:hidden; border:2px solid #2b3160; }
+    .vbtn { all:unset; cursor:pointer; display:block; width:100%; height:100%; position:relative; }
+    .vbtn img { width:100%; height:100%; object-fit:cover; display:block; }
+    .vplay { position:absolute; inset:0; margin:auto; width:76px; height:76px; border-radius:50%; background:#ffcf33; color:#111; display:grid; place-items:center; font-size:2rem; padding-left:6px; }
+    .vbtn:focus-visible { outline:3px solid #fff; box-shadow:0 0 0 6px #7c5cff; }
+    .video iframe { width:100%; height:100%; border:0; display:block; }
+  </style>
+  <script is:inline>
+    document.querySelectorAll('.video').forEach((v) => {
+      v.querySelector('.vbtn').addEventListener('click', () => {
+        const f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + v.dataset.id + '?autoplay=1&rel=0';
+        f.title = v.dataset.title || 'Video';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        v.replaceChildren(f);
+        f.focus();
+      });
+    });
+    document.getElementById('fs').addEventListener('click', () => {
+      const p = document.getElementById('player');
+      (p.requestFullscreen || p.webkitRequestFullscreen).call(p);
+    });
+  </script>
+</Base>

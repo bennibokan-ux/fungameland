@@ -1,0 +1,11 @@
+---
+import Game from '../../../views/Game.astro';
+import { games } from '../../../lib/games';
+import { otherLangs } from '../../../lib/i18n';
+export function getStaticPaths() {
+  return otherLangs.flatMap((lang) => games.map((g) => ({ params: { lang, slug: g.slug }, props: { game: g } })));
+}
+const { lang } = Astro.params;
+const { game } = Astro.props;
+---
+<Game lang={lang as 'ru' | 'he'} game={game} />

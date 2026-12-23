@@ -1,0 +1,11 @@
+---
+import Category from '../../../views/Category.astro';
+import { categories, gamesIn } from '../../../lib/categories';
+import { otherLangs } from '../../../lib/i18n';
+export function getStaticPaths() {
+  return otherLangs.flatMap((lang) => categories.filter((c) => gamesIn(c.slug).length > 0).map((c) => ({ params: { lang, slug: c.slug }, props: { cat: c } })));
+}
+const { lang } = Astro.params;
+const { cat } = Astro.props;
+---
+<Category lang={lang as 'ru' | 'he'} cat={cat} />

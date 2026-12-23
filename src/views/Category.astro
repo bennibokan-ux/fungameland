@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import CategoryChips from '../components/CategoryChips.astro';
+import { gamesIn, locCat, type Category } from '../lib/categories';
+import { loc } from '../lib/games';
+import { ui, href, cover, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; cat: Category; }
+const { lang, cat: cat0 } = Astro.props;
+const t = ui[lang];
+const cat = locCat(cat0, lang);
+const list = gamesIn(cat.slug).map((g) => loc(g, lang));
+---
+<Base title={t.catTitle(cat.name)} description={t.catDesc(cat.name, cat.blurb)} lang={lang} path={`/category/${cat.slug}/`}>
+  <p><a href={href(lang, '/')}>{t.backArrow} {t.back}</a></p>
+  <h1>{t.catH1(cat.emoji, cat.name)}</h1>
+  <p>{cat.blurb}</p>
+  <CategoryChips active={cat.slug} lang={lang} />
+  <div class="grid">
+    {list.map((g) => (
+      <a class="card" href={href(lang, `/games/${g.slug}/`)}>
+        <img src={cover(g.slug, lang)} alt={t.coverAlt(g.title)} loading="lazy" />
+        <div><h3>{g.title}</h3><p>{g.description}</p></div>
+      </a>
+    ))}
+  </div>
+</Base>

@@ -1,20 +1,26 @@
 ---
-import { categories, gamesIn } from '../lib/categories';
-const { active } = Astro.props;
+import { categories, gamesIn, locCat } from '../lib/categories';
+import { ui, href, type Lang } from '../lib/i18n';
+interface Props { active?: string; lang?: Lang; }
+const { active, lang = 'en' } = Astro.props;
+const t = ui[lang];
+const soonTxt = { en: 'coming soon', ru: 'скоро', he: 'בקרוב' }[lang];
+const gamesTxt = { en: ' games)', ru: ' игр)', he: ' משחקים)' }[lang];
 ---
-<nav class="chips" aria-label="Game categories">
-  {categories.map((c) => {
+<nav class="chips" aria-label={t.chipsAria}>
+  {categories.map((c0) => {
+    const c = locCat(c0, lang);
     const n = gamesIn(c.slug).length;
     return n > 0
-      ? <a class={`chip ${active === c.slug ? 'on' : ''}`} href={`/category/${c.slug}/`} aria-current={active === c.slug ? 'page' : undefined}><span aria-hidden="true">{c.emoji}</span> {c.name} <small><span class="sr">(</span>{n}<span class="sr"> games)</span></small></a>
-      : <span class="chip soon"><span aria-hidden="true">{c.emoji}</span> {c.name} <span class="sr">(coming soon)</span></span>;
+      ? <a class={`chip ${active === c.slug ? 'on' : ''}`} href={href(lang, `/category/${c.slug}/`)} aria-current={active === c.slug ? 'page' : undefined}><span aria-hidden="true">{c.emoji}</span> {c.name} <small><span class="sr">(</span>{n}<span class="sr">{gamesTxt}</span></small></a>
+      : <span class="chip soon"><span aria-hidden="true">{c.emoji}</span> {c.name} <span class="sr">({soonTxt})</span></span>;
   })}
 </nav>
 <style>
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 22px; }
   .chip { background:#1a1f3d; color:#f3f5ff; text-decoration:none; padding:6px 14px; border-radius:20px; font-weight:600; font-size:.92rem; border:2px solid transparent; }
   a.chip:hover, .chip.on { border-color:#ffcf33; }
-  .chip small { color:#5ee6a8; margin-left:4px; }
+  .chip small { color:#5ee6a8; margin-inline-start:4px; }
   .chip.soon { color:#aab0d6; cursor:default; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 </style>

@@ -1,0 +1,7 @@
+---
+import Categories from '../../views/Categories.astro';
+import { otherLangs } from '../../lib/i18n';
+export const getStaticPaths = () => otherLangs.map((lang) => ({ params: { lang } }));
+const { lang } = Astro.params;
+---
+<Categories lang={lang as 'ru' | 'he'} />

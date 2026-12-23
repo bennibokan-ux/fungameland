@@ -16,6 +16,34 @@ const Q = new URLSearchParams(location.search);
 const DEMO = Q.get('demo') === '1';
 const FF = Math.max(1, +Q.get('ff') || 1);
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+
+// Language: the site passes ?lang=ru or ?lang=he (English is the default).
+const LANG = (/[?&]lang=(ru|he)/.exec(location.search) || [])[1] || 'en';
+document.documentElement.lang = LANG; if (LANG === 'he') cv.dir = 'rtl';
+const TX = {
+  ru: { 'Play': 'Играть', 'Shop & Skins': 'Магазин и скины', 'Back': 'Назад', 'BOSS BIKE': 'БОСС НА БАЙКЕ', 'STUNTS': 'ТРЮКИ', 'Jump, race and crash in 4 wild places!': 'Прыгай, гоняй и падай в 4 диких местах!',
+    'Keys: Right gas, Left brake, Up/Down tilt, Space hop, P pause, R retry from checkpoint': 'Клавиши: вправо - газ, влево - тормоз, вверх/вниз - наклон, пробел - прыжок, P - пауза, R - с контрольной точки',
+    'Right = gas   Left = brake   Up/Down = tilt   Space = hop': 'Вправо = газ   Влево = тормоз   Вверх/вниз = наклон   Пробел = прыжок', 'Hold the big arrow to ride': 'Держи большую стрелку, чтобы ехать', 'Ouch!': 'Ой!',
+    'Paused': 'Пауза', 'Resume': 'Продолжить', 'Restart level': 'Заново', 'Level select': 'Выбор уровня', 'Sound: OFF': 'Звук: ВЫКЛ', 'Sound: ON': 'Звук: ВКЛ', 'Sound OFF': 'Звук ВЫКЛ', 'Sound ON': 'Звук ВКЛ',
+    'Level complete!': 'Уровень пройден!', 'Retry': 'Ещё раз', 'Next': 'Дальше', 'Menu': 'Меню', 'Levels': 'Уровни', 'Choose a map': 'Выбери карту', 'Locked': 'Закрыто', 'New!': 'Новый!', 'Skins': 'Скины',
+    'Equipped': 'Надето', 'Use': 'Надеть', 'Collect coins and boxes while you ride to buy new skins!': 'Собирай монеты и коробки, чтобы купить новые скины!', 'START': 'СТАРТ', 'FINISH': 'ФИНИШ',
+    'Misty Forest': 'Туманный лес', 'Abandoned Place': 'Заброшенное место', 'Dark Castle': 'Тёмный замок', 'Crazy School': 'Бешеная школа',
+    'Green Racer': 'Зелёный гонщик', 'Red Fury': 'Красная ярость', 'Blue Bolt': 'Синяя молния', 'Candy Pink': 'Розовая конфета', 'Midnight': 'Полночь', 'Camo': 'Камуфляж', 'Sunny Gold': 'Солнечное золото', 'Ice': 'Лёд', 'Lava': 'Лава', 'Rainbow': 'Радуга' },
+  he: { 'Play': 'שחק', 'Shop & Skins': 'חנות וסקינים', 'Back': 'חזרה', 'BOSS BIKE': 'הבוס על אופנוע', 'STUNTS': 'פעלולים', 'Jump, race and crash in 4 wild places!': 'קפצו, רוצו והתרסקו ב-4 מקומות פרועים!',
+    'Keys: Right gas, Left brake, Up/Down tilt, Space hop, P pause, R retry from checkpoint': 'מקשים: ימינה גז, שמאלה בלם, למעלה/למטה הטיה, רווח קפיצה, P השהיה, R חזרה לנקודת ביקורת',
+    'Right = gas   Left = brake   Up/Down = tilt   Space = hop': 'ימינה = גז   שמאלה = בלם   למעלה/למטה = הטיה   רווח = קפיצה', 'Hold the big arrow to ride': 'החזיקו את החץ הגדול כדי לנסוע', 'Ouch!': 'אוי!',
+    'Paused': 'מושהה', 'Resume': 'המשך', 'Restart level': 'התחל מחדש', 'Level select': 'בחירת שלב', 'Sound: OFF': 'צליל: כבוי', 'Sound: ON': 'צליל: פועל', 'Sound OFF': 'צליל כבוי', 'Sound ON': 'צליל פועל',
+    'Level complete!': 'השלב הושלם!', 'Retry': 'שוב', 'Next': 'הבא', 'Menu': 'תפריט', 'Levels': 'שלבים', 'Choose a map': 'בחרו מפה', 'Locked': 'נעול', 'New!': 'חדש!', 'Skins': 'סקינים',
+    'Equipped': 'לבוש', 'Use': 'לבש', 'Collect coins and boxes while you ride to buy new skins!': 'אספו מטבעות וקופסאות תוך כדי נסיעה כדי לקנות סקינים חדשים!', 'START': 'התחלה', 'FINISH': 'סיום',
+    'Misty Forest': 'יער ערפילי', 'Abandoned Place': 'מקום נטוש', 'Dark Castle': 'טירה אפלה', 'Crazy School': 'בית ספר מטורף',
+    'Green Racer': 'מרוצן ירוק', 'Red Fury': 'זעם אדום', 'Blue Bolt': 'ברק כחול', 'Candy Pink': 'ורוד ממתק', 'Midnight': 'חצות', 'Camo': 'הסוואה', 'Sunny Gold': 'זהב שמשי', 'Ice': 'קרח', 'Lava': 'לבה', 'Rainbow': 'קשת' },
+};
+const RX = {
+  ru: [[/^Level (\d+): (.+)$/, (m, n, name) => 'Уровень ' + n + ': ' + tr(name)], [/^(.+): pick a level$/, (m, name) => tr(name) + ': выбери уровень'], [/^Time: (.+?)(  NEW BEST!)?$/, (m, t, nb) => 'Время: ' + t + (nb ? '  НОВЫЙ РЕКОРД!' : '')], [/^Boxes (\d+)\/3 {4}Coins (\d+)$/, 'Коробки $1/3    Монеты $2'], [/^Reward: \+(\d+) coins$/, 'Награда: +$1 монет'], [/^Three stars: finish under (.+)$/, 'Три звезды: финиш быстрее $1'], [/^Best (.+)$/, 'Рекорд $1'], [/^(\d+) coins$/, '$1 монет']],
+  he: [[/^Level (\d+): (.+)$/, (m, n, name) => 'שלב ' + n + ': ' + tr(name)], [/^(.+): pick a level$/, (m, name) => tr(name) + ': בחרו שלב'], [/^Time: (.+?)(  NEW BEST!)?$/, (m, t, nb) => 'זמן: ' + t + (nb ? '  שיא חדש!' : '')], [/^Boxes (\d+)\/3 {4}Coins (\d+)$/, 'קופסאות $1/3    מטבעות $2'], [/^Reward: \+(\d+) coins$/, 'פרס: +$1 מטבעות'], [/^Three stars: finish under (.+)$/, 'שלושה כוכבים: סיימו מתחת ל-$1'], [/^Best (.+)$/, 'שיא $1'], [/^(\d+) coins$/, '$1 מטבעות']],
+};
+function tr(str) { const d = TX[LANG]; if (!d) return str; if (Object.prototype.hasOwnProperty.call(d, str)) return d[str]; for (const [re, r] of RX[LANG]) if (re.test(str)) return str.replace(re, r); return str; }
+if (LANG !== 'en') { document.title = LANG === 'ru' ? 'Трюки на байке' : 'פעלולי אופנוע'; cv.setAttribute('aria-label', LANG === 'ru' ? 'Трюки на байке. Вправо - ехать, влево - тормоз, вверх и вниз - наклон байка, пробел - прыжок.' : 'פעלולי אופנוע. חץ ימינה לנסיעה, שמאלה לבלימה, למעלה ולמטה להטיית האופנוע, רווח לקפיצה.'); }
 function fit() {
   const s = Math.min(innerWidth / W, innerHeight / H);
   cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
@@ -636,7 +664,7 @@ function gate(g, x, label, M) {
   g.fillStyle = '#e8ebf0'; g.fillRect(x - 70, y - 190, 10, 190); g.fillRect(x + 60, y - 190, 10, 190);
   const q = 14; g.save(); rr(g, x - 72, y - 214, 144, 44, 6); g.clip();
   for (let i = 0; i < 11; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#1a1a22' : '#fff'; g.fillRect(x - 72 + i * q, y - 214 + j * q, q, q); } g.restore();
-  g.fillStyle = 'rgba(0,0,0,.75)'; rr(g, x - 44, y - 207, 88, 30, 5); g.fill(); g.fillStyle = '#fff'; g.font = `900 20px ${FONT}`; g.textAlign = 'center'; g.fillText(label, x, y - 185);
+  g.fillStyle = 'rgba(0,0,0,.75)'; rr(g, x - 44, y - 207, 88, 30, 5); g.fill(); g.fillStyle = '#fff'; g.font = `900 20px ${FONT}`; g.textAlign = 'center'; g.fillText(tr(label), x, y - 185);
 }
 function drawBox(g, x, y) {
   g.save(); g.translate(x, y);
@@ -650,6 +678,7 @@ function drawBox(g, x, y) {
 
 /* ============ DRAW: HUD / UI ============ */
 function text(g, s, x, y, size, col, align, stroke) {
+  s = tr(String(s));
   g.font = `900 ${size}px ${FONT}`; g.textAlign = align || 'left';
   if (stroke) { g.lineWidth = Math.max(3, size / 6); g.strokeStyle = stroke; g.lineJoin = 'round'; g.strokeText(s, x, y); }
   g.fillStyle = col || '#fff'; g.fillText(s, x, y);

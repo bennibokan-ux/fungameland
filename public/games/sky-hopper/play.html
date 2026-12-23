@@ -14,6 +14,38 @@
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
   const W = 480, H = 640, EGG_COST = 100, METER = 10, DARK = '#1b2347', MONO = 'ui-monospace,Consolas,"Courier New",monospace';
   const DEMO = /[?&]demo=1/.test(location.search);
+  const LANG = (/[?&]lang=(ru|he)/.exec(location.search) || [])[1] || 'en';
+  document.documentElement.lang = LANG; if (LANG === 'he') cv.dir = 'rtl';
+  // Translations: exact strings, plus patterns for strings with numbers.
+  const TX = {
+    ru: { 'PAUSED': 'ПАУЗА', 'Press P or tap to continue': 'P или касание - продолжить', 'JUMP AS FAR': 'ПРЫГНИ КАК', 'AS YOU CAN': 'МОЖНО ДАЛЬШЕ', 'PLAY AGAIN': 'ЕЩЁ РАЗ', 'PLAY': 'ИГРАТЬ', 'EGGS': 'ЯЙЦА', 'WARDROBE': 'ГАРДЕРОБ',
+      'Arrows / A D to move. Space = play': 'Стрелки / A D - движение. Пробел - играть', 'Touch: drag left or right': 'Касание: тяни влево или вправо', '100 m = 10 coins. 100 coins = 1 egg!': '100 м = 10 монет. 100 монет = 1 яйцо!',
+      'EGG SHOP': 'МАГАЗИН ЯИЦ', 'Hatch an egg: win a skin,': 'Вылупи яйцо: выиграй скин,', 'an aura or a trail!': 'ауру или след!', 'A double gives 30 coins back.': 'Повтор вернёт 30 монет.', 'Hatching...': 'Вылупляется...',
+      'Already had it: +30 coins!': 'Уже было: +30 монет!', 'New! Equipped.': 'Новое! Надето.', 'Not enough coins. Climb higher!': 'Не хватает монет. Поднимись выше!', 'BACK': 'НАЗАД', 'Space = buy   Esc = back': 'Пробел - купить   Esc - назад',
+      'Locked: find it in an egg!': 'Закрыто: найди в яйце!', ' - on': ' - надето', ' - tap to wear': ' - нажми, чтобы надеть', 'NICE HOP!': 'КРАСИВО!',
+      'Bluey': 'Голубчик', 'Froggy': 'Лягушонок', 'Pinky': 'Розочка', 'Kitty': 'Котик', 'Bunny': 'Зайка', 'Robo': 'Робо', 'Boo': 'Бу', 'Zorp': 'Зорп', 'Goldie': 'Золотко', 'Skins': 'Скины', 'Auras': 'Ауры', 'Trails': 'Следы', 'Common': 'Обычный', 'Rare': 'Редкий', 'Epic': 'Эпический',
+      'No aura': 'Без ауры', 'Blue glow': 'Синее сияние', 'Pink glow': 'Розовое сияние', 'Golden ring': 'Золотое кольцо', 'Fire aura': 'Огненная аура', 'Rainbow aura': 'Радужная аура',
+      'No trail': 'Без следа', 'Sparkles': 'Искры', 'Bubbles': 'Пузыри', 'Hearts': 'Сердечки', 'Stars': 'Звёзды', 'Rainbow trail': 'Радужный след' },
+    he: { 'PAUSED': 'מושהה', 'Press P or tap to continue': 'P או הקשה להמשך', 'JUMP AS FAR': 'קפוץ הכי רחוק', 'AS YOU CAN': 'שאפשר', 'PLAY AGAIN': 'שוב', 'PLAY': 'שחק', 'EGGS': 'ביצים', 'WARDROBE': 'ארון בגדים',
+      'Arrows / A D to move. Space = play': 'חצים / A D להזזה. רווח = שחק', 'Touch: drag left or right': 'מגע: גררו שמאלה או ימינה', '100 m = 10 coins. 100 coins = 1 egg!': '100 מ׳ = 10 מטבעות. 100 מטבעות = ביצה!',
+      'EGG SHOP': 'חנות ביצים', 'Hatch an egg: win a skin,': 'בקעו ביצה וזכו בסקין,', 'an aura or a trail!': 'בהילה או בשביל!', 'A double gives 30 coins back.': 'כפילות מחזירה 30 מטבעות.', 'Hatching...': 'בוקעת...',
+      'Already had it: +30 coins!': 'כבר היה לכם: +30 מטבעות!', 'New! Equipped.': 'חדש! הולבש.', 'Not enough coins. Climb higher!': 'אין מספיק מטבעות. טפסו גבוה יותר!', 'BACK': 'חזרה', 'Space = buy   Esc = back': 'רווח = קנייה   Esc = חזרה',
+      'Locked: find it in an egg!': 'נעול: מצאו אותו בביצה!', ' - on': ' - לבוש', ' - tap to wear': ' - הקישו כדי ללבוש', 'NICE HOP!': 'קפיצה יפה!',
+      'Bluey': 'כחלי', 'Froggy': 'צפרדעון', 'Pinky': 'ורדי', 'Kitty': 'חתלתול', 'Bunny': 'ארנבון', 'Robo': 'רובו', 'Boo': 'בו', 'Zorp': 'זורפ', 'Goldie': 'זהבי', 'Skins': 'סקינים', 'Auras': 'הילות', 'Trails': 'שבילים', 'Common': 'נפוץ', 'Rare': 'נדיר', 'Epic': 'אפי',
+      'No aura': 'בלי הילה', 'Blue glow': 'זוהר כחול', 'Pink glow': 'זוהר ורוד', 'Golden ring': 'טבעת זהב', 'Fire aura': 'הילת אש', 'Rainbow aura': 'הילת קשת',
+      'No trail': 'בלי שביל', 'Sparkles': 'נצנצים', 'Bubbles': 'בועות', 'Hearts': 'לבבות', 'Stars': 'כוכבים', 'Rainbow trail': 'שביל קשת' },
+  };
+  const RX = {
+    ru: [[/^\+10 COINS! (\d+)m$/, '+10 МОНЕТ! $1 м'], [/^(\d+) m$/, '$1 м'], [/^BEST (\d+) m$/, 'РЕКОРД $1 м'], [/^You climbed (\d+) m!$/, 'Вы поднялись на $1 м!'], [/^\+(\d+) coins {3}BEST (\d+) m$/, '+$1 монет   РЕКОРД $2 м'], [/^BUY EGG \((\d+)\)$/, 'КУПИТЬ ЯЙЦО ($1)']],
+    he: [[/^\+10 COINS! (\d+)m$/, '+10 מטבעות! $1 מ׳'], [/^(\d+) m$/, '$1 מ׳'], [/^BEST (\d+) m$/, 'שיא $1 מ׳'], [/^You climbed (\d+) m!$/, 'עליתם $1 מ׳!'], [/^\+(\d+) coins {3}BEST (\d+) m$/, '+$1 מטבעות   שיא $2 מ׳'], [/^BUY EGG \((\d+)\)$/, 'קנו ביצה ($1)']],
+  };
+  function tr(s) { const d = TX[LANG]; if (!d) return s; if (Object.prototype.hasOwnProperty.call(d, s)) return d[s]; for (const [re, r] of RX[LANG]) if (re.test(s)) return s.replace(re, r); return s; }
+  // Rarity + kind with the right grammar (skin, aura, trail).
+  const RK = { en: null,
+    ru: { c: ['ОБЫЧНЫЙ СКИН', 'ОБЫЧНАЯ АУРА', 'ОБЫЧНЫЙ СЛЕД'], r: ['РЕДКИЙ СКИН', 'РЕДКАЯ АУРА', 'РЕДКИЙ СЛЕД'], e: ['ЭПИЧЕСКИЙ СКИН', 'ЭПИЧЕСКАЯ АУРА', 'ЭПИЧЕСКИЙ СЛЕД'] },
+    he: { c: ['סקין נפוץ', 'הילה נפוצה', 'שביל נפוץ'], r: ['סקין נדיר', 'הילה נדירה', 'שביל נדיר'], e: ['סקין אפי', 'הילה אפית', 'שביל אפי'] } };
+  const rarityKind = (r, kind) => RK[LANG] ? RK[LANG][r][['skin', 'aura', 'trail'].indexOf(kind)] : RNAME[r].toUpperCase() + ' ' + kind.toUpperCase();
+  if (LANG !== 'en') { document.title = LANG === 'ru' ? 'Прыгни как можно дальше' : 'קפוץ הכי רחוק שאפשר'; cv.setAttribute('aria-label', LANG === 'ru' ? 'Прыгни как можно дальше - пиксельная игра на прыжки. Управляйте стрелками влево и вправо. В меню: E - яйца, W - гардероб.' : 'קפוץ הכי רחוק שאפשר - משחק קפיצות בפיקסל ארט. היגוי בחצים שמאלה וימינה. בתפריט: E - ביצים, W - ארון בגדים.'); }
 
   // ---------- items ----------
   const SKINS = [
@@ -188,6 +220,7 @@
   function ell(cx, cy, rx, ry, c) { ctx.fillStyle = c; for (let dy = -ry; dy <= ry; dy += 2) { const hw = rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry))); const x0 = sn(cx - hw), x1 = sn(cx + hw); ctx.fillRect(x0, sn(cy + dy), Math.max(2, x1 - x0), 2); } }
   function ring(cx, cy, r, th, c) { ctx.fillStyle = c; for (let dy = -r; dy <= r; dy += 2) { const ho = Math.sqrt(Math.max(0, r * r - dy * dy)), ri = r - th, hi = Math.abs(dy) < ri ? Math.sqrt(ri * ri - dy * dy) : 0; const y = sn(cy + dy); if (hi > 0) { ctx.fillRect(sn(cx - ho), y, Math.max(2, sn(ho - hi)), 2); ctx.fillRect(sn(cx + hi), y, Math.max(2, sn(ho - hi)), 2); } else ctx.fillRect(sn(cx - ho), y, Math.max(2, sn(2 * ho)), 2); } }
   function T(str, x, y, size, col, align = 'center', outline = DARK) {
+    str = tr(str);
     ctx.font = `bold ${size}px ${MONO}`; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
     if (outline) { ctx.fillStyle = outline; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2], [-2, 2], [2, -2], [-2, -2]]) ctx.fillText(str, x + dx, y + dy); }
     ctx.fillStyle = col; ctx.fillText(str, x, y);
@@ -322,7 +355,7 @@
       const { kind, item } = egg.res; const rc = RCOL[item.r];
       box(90, 130, 300, 250, '#27316b', rc);
       ctx.save(); ctx.translate(W / 2, 245); ctx.scale(2, 2); ctx.translate(-W / 2, -245); itemIcon(kind, item, W / 2, 245, 1, t); ctx.restore();
-      T(RNAME[item.r].toUpperCase() + ' ' + kind.toUpperCase(), W / 2, 332, 16, rc); T(item.name, W / 2, 364, 26, '#fff');
+      T(rarityKind(item.r, kind), W / 2, 332, 16, rc); T(tr(item.name), W / 2, 364, 26, '#fff');
       T(egg.dupe ? 'Already had it: +30 coins!' : 'New! Equipped.', W / 2, 408, 18, egg.dupe ? '#ffe14d' : '#9fe8b4');
     }
     if (egg.msg) T(egg.msg, W / 2, 446, 18, '#ffb3b3');
@@ -348,7 +381,7 @@
       });
     });
     const row = ROWS[wd.row], it = row.list[wd.col], own = save.owned[row.key].includes(it.id);
-    T(own ? `${it.name} (${RNAME[it.r]})${save.eq[row.key] === it.id ? ' - on' : ' - tap to wear'}` : 'Locked: find it in an egg!', W / 2, 560, 17, own ? RCOL[it.r] : '#dfe3f5');
+    T(own ? `${tr(it.name)} (${tr(RNAME[it.r])})${tr(save.eq[row.key] === it.id ? ' - on' : ' - tap to wear')}` : 'Locked: find it in an egg!', W / 2, 560, 17, own ? RCOL[it.r] : '#dfe3f5');
     btn(160, 576, 160, 46, 'BACK', () => go('menu'), '#9ad0ff');
   }
 

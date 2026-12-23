@@ -14,6 +14,34 @@
 const W = 800, H = 450, GY = 370, GRAV = 1900;
 const DEMO = /[?&]demo=1/.test(location.search);
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+
+// Language: the site passes ?lang=ru or ?lang=he (English is the default).
+const LANG = (/[?&]lang=(ru|he)/.exec(location.search) || [])[1] || 'en';
+document.documentElement.lang = LANG; if (LANG === 'he') cv.dir = 'rtl';
+const TX = {
+  ru: { 'PLAY': 'ИГРАТЬ', 'SHOP': 'МАГАЗИН', 'Shop': 'Магазин', 'STAR': 'ЗВЁЗДНЫЙ', 'GUNNER': 'СТРЕЛОК', 'Arrows: run, jump, duck \u00B7 Space: shoot (hold) \u00B7 P pause \u00B7 P pause': 'Стрелки: бег, прыжок, присед \u00B7 Пробел: огонь (держите) \u00B7 P пауза',
+    'CHOOSE A LEVEL': 'ВЫБЕРИ УРОВЕНЬ', 'Beat a level to unlock the next one!': 'Пройди уровень, чтобы открыть следующий!', 'BOSS': 'БОСС', '< Back': '< Назад', 'SKINS': 'СКИНЫ', 'UPGRADES': 'УЛУЧШЕНИЯ', 'EQUIPPED': 'НАДЕТО', 'Use': 'Надеть', 'MAX': 'МАКС',
+    'Q / E switch tab \u00B7 Enter = buy or use': 'Q / E - вкладка \u00B7 Enter - купить или надеть', 'Not enough coins!': 'Не хватает монет!', 'PAUSED': 'ПАУЗА', 'Resume': 'Продолжить', 'Restart level': 'Заново', 'Level menu': 'Меню уровней',
+    'YOU BEAT THE GAME!': 'ТЫ ПРОШЁЛ ИГРУ!', 'LEVEL COMPLETE!': 'УРОВЕНЬ ПРОЙДЕН!', 'OUCH! TRY AGAIN': 'УПС! ЕЩЁ РАЗ', 'Coins collected': 'Собрано монет', 'Enemies beaten': 'Врагов побеждено', 'Level bonus': 'Бонус за уровень', 'Your coins': 'Твои монеты',
+    'Next level': 'Следующий', 'Play again': 'Играть снова', 'Try again': 'Ещё раз', 'Title': 'Заставка', 'All 30 levels done. Amazing!': 'Все 30 уровней пройдены. Круто!', 'FIRE': 'ОГОНЬ', '+1 heart': '+1 сердце', 'Beat the boss first!': 'Сначала победи босса!',
+    'Sunny': 'Солнышко', 'Orange': 'Апельсин', 'Bubblegum': 'Жвачка', 'Ocean': 'Океан', 'Lime': 'Лайм', 'Wizard': 'Волшебник', 'Cool': 'Крутой', 'Ninja': 'Ниндзя', 'Robot': 'Робот', 'Royal': 'Королевский', 'Ghost': 'Призрак', 'Fire': 'Огонь', 'Galaxy': 'Галактика', 'Rainbow': 'Радуга', 'Golden': 'Золотой',
+    'Bullet Power': 'Сила пуль', 'Your bullets hit harder': 'Пули бьют сильнее', 'Fire Speed': 'Скорострельность', 'Shoot faster': 'Стреляй быстрее', 'Extra Heart': 'Доп. сердце', 'More hearts to lose': 'Больше сердец', 'Super Boots': 'Супер-ботинки', 'Run and jump better': 'Бегай и прыгай лучше', 'Coin Magnet': 'Магнит монет', 'Coins fly to you': 'Монеты летят к тебе',
+    'Sunny Meadow': 'Солнечный луг', 'Candy Desert': 'Конфетная пустыня', 'Midnight Castle': 'Полуночный замок', 'SLIME KING': 'КОРОЛЬ СЛИЗНЕЙ', 'BAT LORD': 'ВЛАДЫКА МЫШЕЙ', 'MEGA BRUTE': 'МЕГА-ГРОМИЛА', 'BIG BRUTE': 'БОЛЬШОЙ ГРОМИЛА' },
+  he: { 'PLAY': 'שחק', 'SHOP': 'חנות', 'Shop': 'חנות', 'STAR': 'קלע', 'GUNNER': 'הכוכבים', 'Arrows: run, jump, duck \u00B7 Space: shoot (hold) \u00B7 P pause \u00B7 P pause': 'חצים: ריצה, קפיצה, התכופפות \u00B7 רווח: ירי (החזיקו) \u00B7 P השהיה',
+    'CHOOSE A LEVEL': 'בחרו שלב', 'Beat a level to unlock the next one!': 'עברו שלב כדי לפתוח את הבא!', 'BOSS': 'בוס', '< Back': 'חזרה >', 'SKINS': 'סקינים', 'UPGRADES': 'שדרוגים', 'EQUIPPED': 'לבוש', 'Use': 'לבש', 'MAX': 'מקס׳',
+    'Q / E switch tab \u00B7 Enter = buy or use': 'Q / E החלפת לשונית \u00B7 Enter = קנייה או לבישה', 'Not enough coins!': 'אין מספיק מטבעות!', 'PAUSED': 'מושהה', 'Resume': 'המשך', 'Restart level': 'התחל שלב מחדש', 'Level menu': 'תפריט שלבים',
+    'YOU BEAT THE GAME!': 'ניצחתם במשחק!', 'LEVEL COMPLETE!': 'השלב הושלם!', 'OUCH! TRY AGAIN': 'אוי! נסו שוב', 'Coins collected': 'מטבעות שנאספו', 'Enemies beaten': 'אויבים שהובסו', 'Level bonus': 'בונוס שלב', 'Your coins': 'המטבעות שלכם',
+    'Next level': 'השלב הבא', 'Play again': 'שחקו שוב', 'Try again': 'נסו שוב', 'Title': 'מסך פתיחה', 'All 30 levels done. Amazing!': 'כל 30 השלבים הושלמו. מדהים!', 'FIRE': 'אש', '+1 heart': '+1 לב', 'Beat the boss first!': 'הביסו קודם את הבוס!',
+    'Sunny': 'שמשי', 'Orange': 'כתום', 'Bubblegum': 'מסטיק', 'Ocean': 'אוקיינוס', 'Lime': 'ליים', 'Wizard': 'קוסם', 'Cool': 'מגניב', 'Ninja': 'נינג׳ה', 'Robot': 'רובוט', 'Royal': 'מלכותי', 'Ghost': 'רוח רפאים', 'Fire': 'אש', 'Galaxy': 'גלקסיה', 'Rainbow': 'קשת', 'Golden': 'זהב',
+    'Bullet Power': 'עוצמת קליעים', 'Your bullets hit harder': 'הקליעים פוגעים חזק יותר', 'Fire Speed': 'מהירות ירי', 'Shoot faster': 'ירו מהר יותר', 'Extra Heart': 'לב נוסף', 'More hearts to lose': 'עוד לבבות להפסיד', 'Super Boots': 'מגפי על', 'Run and jump better': 'רצו וקפצו טוב יותר', 'Coin Magnet': 'מגנט מטבעות', 'Coins fly to you': 'מטבעות עפים אליכם',
+    'Sunny Meadow': 'אחו שמשי', 'Candy Desert': 'מדבר ממתקים', 'Midnight Castle': 'טירת חצות', 'SLIME KING': 'מלך הרירים', 'BAT LORD': 'אדון העטלפים', 'MEGA BRUTE': 'מגה בריון', 'BIG BRUTE': 'בריון גדול' },
+};
+const RX = {
+  ru: [[/^BOSS LEVEL (\d+)!$/, 'УРОВЕНЬ С БОССОМ $1!'], [/^LEVEL (\d+)$/, 'УРОВЕНЬ $1'], [/^Level (\d+) \(boss\)$/, 'Уровень $1 (босс)'], [/^Level (\d+)$/, 'Уровень $1'], [/^Best: level (\d+) of 30$/, 'Рекорд: уровень $1 из 30'], [/^Sound: OFF$/, 'Звук: ВЫКЛ'], [/^Sound: ON$/, 'Звук: ВКЛ'], [/^\+(\d+) hearts$/, '+$1 сердец'], [/^Damage x([\d.]+)$/, 'Урон x$1'], [/^Lv (\d+)$/, 'Ур. $1'], [/^WORLD (\d+) - (.+)$/, (m, n, name) => 'МИР ' + n + ' - ' + tr(name)]],
+  he: [[/^BOSS LEVEL (\d+)!$/, 'שלב בוס $1!'], [/^LEVEL (\d+)$/, 'שלב $1'], [/^Level (\d+) \(boss\)$/, 'שלב $1 (בוס)'], [/^Level (\d+)$/, 'שלב $1'], [/^Best: level (\d+) of 30$/, 'שיא: שלב $1 מתוך 30'], [/^Sound: OFF$/, 'צליל: כבוי'], [/^Sound: ON$/, 'צליל: פועל'], [/^\+(\d+) hearts$/, '+$1 לבבות'], [/^Damage x([\d.]+)$/, 'נזק x$1'], [/^Lv (\d+)$/, 'דרגה $1'], [/^WORLD (\d+) - (.+)$/, (m, n, name) => 'עולם ' + n + ' - ' + tr(name)]],
+};
+function tr(str) { const d = TX[LANG]; if (!d) return str; if (Object.prototype.hasOwnProperty.call(d, str)) return d[str]; for (const [re, r] of RX[LANG]) if (re.test(str)) return str.replace(re, r); return str; }
+if (LANG !== 'en') { document.title = LANG === 'ru' ? 'Звёздный стрелок' : 'קלע הכוכבים'; cv.setAttribute('aria-label', LANG === 'ru' ? 'Звёздный стрелок - платформер со стрельбой. Стрелки: бег, прыжок, присед. Держите пробел, чтобы стрелять.' : 'קלע הכוכבים - משחק פלטפורמה וירי. חצים לריצה, קפיצה והתכופפות. החזיקו רווח כדי לירות.'); }
 function fit() {
   const s = Math.min(innerWidth / W, innerHeight / H);
   cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
@@ -482,6 +510,7 @@ function finishLevel() {
 /* ---------- drawing helpers ---------- */
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function txt(s, x, y, size, col, al, stroke) {
+  s = tr(String(s));
   ctx.font = 'bold ' + size + 'px "Trebuchet MS",system-ui,sans-serif'; ctx.textAlign = al || 'center'; ctx.textBaseline = 'middle';
   if (stroke !== null) { ctx.lineWidth = Math.max(2, size / 5); ctx.strokeStyle = stroke || '#1a1033'; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
   ctx.fillStyle = col || '#fff'; ctx.fillText(s, x, y);

@@ -1,0 +1,7 @@
+---
+import TextPage from '../../views/TextPage.astro';
+import { otherLangs } from '../../lib/i18n';
+export const getStaticPaths = () => otherLangs.map((lang) => ({ params: { lang } }));
+const { lang } = Astro.params;
+---
+<TextPage page="accessibility" lang={lang as 'ru' | 'he'} />

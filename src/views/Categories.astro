@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { categories, gamesIn, locCat } from '../lib/categories';
+import { ui, href, gamesCount, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<Base title={t.catsTitle} description={t.catsDesc} lang={lang} path="/categories/">
+  <h1>{t.catsH1}</h1>
+  <p>{t.catsIntro}</p>
+  <div class="grid">
+    {categories.map((c0) => {
+      const c = locCat(c0, lang);
+      const n = gamesIn(c.slug).length;
+      return n > 0 ? (
+        <a class="card" href={href(lang, `/category/${c.slug}/`)}><div><h3>{c.emoji} {c.name}</h3><p>{c.blurb}</p><p><b>{gamesCount(lang, n)}</b></p></div></a>
+      ) : (
+        <div class="card" style="opacity:.5"><div><h3>{c.emoji} {c.name}</h3><p>{c.blurb}</p><p>{t.soon}</p></div></div>
+      );
+    })}
+  </div>
+</Base>

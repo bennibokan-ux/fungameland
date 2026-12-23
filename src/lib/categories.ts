@@ -1,4 +1,5 @@
 import { games } from './games';
+import { catText, type Lang } from './i18n';
 
 export interface Category { slug: string; name: string; emoji: string; blurb: string; }
 
@@ -22,3 +23,7 @@ export const categories: Category[] = [
 
 export const gamesIn = (slug: string) => games.filter((g) => g.categories.includes(slug));
 export const catBySlug = (slug: string) => categories.find((c) => c.slug === slug);
+
+/** Category with its name and blurb in the given language. */
+export const locCat = (c: Category, lang: Lang): Category =>
+  lang === 'en' ? c : { ...c, ...(catText[c.slug]?.[lang] ?? {}) };

@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { pages, type PageKey } from '../lib/legal';
+import { prefix, type Lang } from '../lib/i18n';
+interface Props { page: PageKey; lang: Lang; }
+const { page, lang } = Astro.props;
+const p = pages[page][lang];
+const fix = (s: string) => s.replaceAll('{L}', prefix(lang));
+---
+<Base title={p.title} description={p.desc} lang={lang} path={`/${page}/`}>
+  <h1>{p.h1}</h1>
+  {p.blocks.map((b) =>
+    'h' in b ? <h2>{b.h}</h2>
+    : 'p' in b ? <p set:html={fix(b.p)} />
+    : 'small' in b ? <p><small>{b.small}</small></p>
+    : <ul>{b.ul.map((li) => <li set:html={fix(li)} />)}</ul>
+  )}
+</Base>

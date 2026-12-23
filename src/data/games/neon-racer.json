@@ -1,4 +1,4 @@
-﻿{
+{
   "title": "Car Race",
   "description": "Race down a glowing neon road, weave between cars and grab golden orbs for a speed boost in this free racing game.",
   "about": "Car Race is a fast racing game on a glowing night road. Other cars and red barriers come at you, and the road gets faster the longer you drive. Steer your green car, grab the yellow orbs for a speed boost and bonus points, and see how far you can go. It works on a computer and on touch screens.",
@@ -11,14 +11,99 @@
   ],
   "goal": "Drive as far as you can without running out of lives and beat your best score.",
   "controls": [
-    { "key": "← →  or  A D", "action": "Steer the car" },
-    { "key": "Space / Enter", "action": "Start or race again" },
-    { "key": "P", "action": "Pause or continue" },
-    { "key": "Touch: drag", "action": "Steer on phones and tablets" }
+    {
+      "key": "← →  or  A D",
+      "action": "Steer the car"
+    },
+    {
+      "key": "Space / Enter",
+      "action": "Start or race again"
+    },
+    {
+      "key": "P",
+      "action": "Pause or continue"
+    },
+    {
+      "key": "Touch: drag",
+      "action": "Steer on phones and tablets"
+    }
   ],
-  "tags": ["Racing", "Neon", "Cars", "Singleplayer"],
-  "categories": ["racing", "arcade", "skill"],
+  "tags": [
+    "Racing",
+    "Neon",
+    "Cars",
+    "Singleplayer"
+  ],
+  "categories": [
+    "racing",
+    "arcade",
+    "skill"
+  ],
   "date": "2026-12-18",
   "aspect": "4 / 3",
-  "popularity": 1
+  "popularity": 1,
+  "i18n": {
+    "ru": {
+      "title": "Гонка машинок",
+      "description": "Мчитесь по светящейся неоновой дороге, лавируйте между машинами и хватайте золотые шары для ускорения в этой бесплатной гонке.",
+      "about": "«Гонка машинок» - быстрая гонка на светящейся ночной дороге. Навстречу вам едут другие машины и красные барьеры, а чем дольше вы едете, тем быстрее становится дорога. Управляйте зелёной машиной, хватайте жёлтые шары для ускорения и бонусных очков и узнайте, как далеко вы доедете. Игра работает на компьютере и на сенсорных экранах.",
+      "howToPlay": [
+        "Нажмите пробел (или коснитесь экрана), чтобы начать гонку.",
+        "Поворачивайте влево и вправо, чтобы уворачиваться от других машин и красных барьеров.",
+        "Въезжайте в жёлтые шары: они дают ускорение и 25 бонусных очков.",
+        "У вас 3 жизни. После аварии машина мигает и ненадолго становится неуязвимой.",
+        "Чем дольше вы едете, тем быстрее становится гонка. Нажмите P, чтобы поставить на паузу."
+      ],
+      "goal": "Проедьте как можно дальше, не потеряв все жизни, и побейте свой рекорд.",
+      "controls": [
+        {
+          "key": "← →  или  A D",
+          "action": "Управлять машиной"
+        },
+        {
+          "key": "Пробел / Enter",
+          "action": "Начать или гонять снова"
+        },
+        {
+          "key": "P",
+          "action": "Пауза или продолжить"
+        },
+        {
+          "key": "Касание: перетаскивание",
+          "action": "Управление на телефонах и планшетах"
+        }
+      ]
+    },
+    "he": {
+      "title": "מרוץ מכוניות",
+      "description": "דוהרים בכביש ניאון זוהר, מתחמקים בין המכוניות ואוספים כדורי זהב להאצה, במשחק מירוצים חינמי.",
+      "about": "מרוץ מכוניות הוא משחק מירוצים מהיר בכביש לילה זוהר. מכוניות אחרות ומחסומים אדומים באים לקראתכם, והכביש נהיה מהיר יותר ככל שנוסעים זמן רב יותר. נהגו במכונית הירוקה, אספו כדורים צהובים להאצה ולנקודות בונוס, וראו עד כמה רחוק תגיעו. המשחק עובד במחשב ובמסכי מגע.",
+      "howToPlay": [
+        "לחצו על רווח (או הקישו על המסך) כדי להתחיל במירוץ.",
+        "היגו שמאלה וימינה כדי להתחמק ממכוניות אחרות ומהמחסומים האדומים.",
+        "היכנסו לכדורים הצהובים כדי לקבל האצה ו-25 נקודות בונוס.",
+        "יש לכם 3 חיים. אחרי תאונה המכונית מהבהבת ולרגע מוגנת.",
+        "ככל שנוסעים יותר זמן, המירוץ נהיה מהיר יותר. לחצו P להשהיה."
+      ],
+      "goal": "סעו כמה שיותר רחוק בלי שהחיים ייגמרו, ושברו את השיא שלכם.",
+      "controls": [
+        {
+          "key": "← →  או  A D",
+          "action": "היגוי המכונית"
+        },
+        {
+          "key": "רווח / Enter",
+          "action": "התחלה או מירוץ נוסף"
+        },
+        {
+          "key": "P",
+          "action": "השהיה או המשך"
+        },
+        {
+          "key": "מגע: גרירה",
+          "action": "היגוי בטלפונים ובטאבלטים"
+        }
+      ]
+    }
+  }
 }

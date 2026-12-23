@@ -1,19 +1,26 @@
 ---
-interface Props { title: string; description: string; image?: string; type?: string; }
-const { title, description, image = '/og-default.png', type = 'website' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+import { locales, ui, langNames, dirOf, href, prefix, ogLocale, type Lang } from '../lib/i18n';
+interface Props { title: string; description: string; image?: string; type?: string; lang?: Lang; path?: string; noAlt?: boolean; }
+// path = the page path WITHOUT the language prefix (e.g. "/games/car-race/"), used for the language switcher and hreflang.
+const { title, description, image = '/og-default.png', type = 'website', lang = 'en', path = '/', noAlt = false } = Astro.props;
+const t = ui[lang];
+const canonical = new URL(href(lang, path), Astro.site).href;
 const fullTitle = title.includes('Benny Boss Games') ? title : `${title} | Benny Boss Games`;
+const cur = (p: string) => (path === p ? 'page' : undefined);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={dirOf(lang)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {!noAlt && locales.map((l) => <link rel="alternate" hreflang={l} href={new URL(href(l, path), Astro.site).href} />)}
+    {!noAlt && <link rel="alternate" hreflang="x-default" href={new URL(href('en', path), Astro.site).href} />}
     <link rel="icon" type="image/png" href="/logo.png" />
     <meta property="og:site_name" content="Benny Boss Games" />
+    <meta property="og:locale" content={ogLocale[lang]} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
@@ -23,21 +30,26 @@ const fullTitle = title.includes('Benny Boss Games') ? title : `${title} | Benny
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to main content</a>
+    <a class="skip" href="#main">{t.skip}</a>
     <header class="top">
-      <a class="logo" href="/" aria-label="Benny Boss Games - home">
+      <a class="logo" href={href(lang, '/')} aria-label={t.homeAria}>
         <img class="wmimg" src="/wordmark.png" alt="Benny Boss Games" width="132" height="54" />
       </a>
-      <nav aria-label="Main">
-        <a href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>All games</a>
-        <a href="/categories/" aria-current={Astro.url.pathname === '/categories/' ? 'page' : undefined}>Categories</a>
-        <a href="/about/" aria-current={Astro.url.pathname === '/about/' ? 'page' : undefined}>About</a>
+      <nav aria-label={t.navMain}>
+        <a href={href(lang, '/')} aria-current={cur('/')}>{t.navAll}</a>
+        <a href={href(lang, '/categories/')} aria-current={cur('/categories/')}>{t.navCategories}</a>
+        <a href={href(lang, '/about/')} aria-current={cur('/about/')}>{t.navAbout}</a>
+      </nav>
+      <nav class="langs" aria-label={t.langLabel}>
+        {locales.map((l) => l === lang
+          ? <a class="lang on" href={href(l, path)} lang={l} hreflang={l} aria-current="true">{langNames[l]}</a>
+          : <a class="lang" href={href(l, path)} lang={l} hreflang={l}>{langNames[l]}</a>)}
       </nav>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <footer>
-      <p>© {new Date().getFullYear()} Benny Boss Games - Free Browser Games - Benny-B</p>
-      <nav aria-label="Footer"><a href="/about/">About</a> · <a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms of Use</a> · <a href="/accessibility/">Accessibility</a></nav>
+      <p>© {new Date().getFullYear()} Benny Boss Games - {t.footer} - Benny-B</p>
+      <nav aria-label={t.navFooter}><a href={href(lang, '/about/')}>{t.navAbout}</a> · <a href={href(lang, '/privacy/')}>{t.privacy}</a> · <a href={href(lang, '/terms/')}>{t.terms}</a> · <a href={href(lang, '/accessibility/')}>{t.accessibility}</a></nav>
     </footer>
   </body>
 </html>
@@ -57,18 +69,18 @@ const fullTitle = title.includes('Benny Boss Games') ? title : `${title} | Benny
   .wm { display:flex; flex-direction:column; line-height:1; }
   .wm b { font-size:1.55rem; font-weight:900; letter-spacing:.06em; background:linear-gradient(90deg,#ffe066,#ff8a3d); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .wm i { font-style:normal; font-size:.78rem; font-weight:800; letter-spacing:.32em; color:var(--text); margin-top:3px; }
-  .top nav a { margin-left:6px; text-decoration:none; color:var(--muted); font-weight:700; padding:7px 14px; border-radius:20px; }
+  .top nav a { margin-inline-start:6px; text-decoration:none; color:var(--muted); font-weight:700; padding:7px 14px; border-radius:20px; }
   .top nav a:hover { color:#111; background:var(--accent); }
   main { max-width:1000px; margin:0 auto; padding:24px 16px 48px; }
   footer { text-align:center; color:var(--muted); padding:24px 16px; border-top:1px solid #262b52; font-size:.9rem; }
-  h1 { font-size:2rem; margin:.2em 0; } h2 { margin-top:1.6em; color:var(--accent); }
+  h1 { font-size:clamp(1.55rem, 7.5vw, 2rem); margin:.2em 0; overflow-wrap:anywhere; hyphens:auto; } h2 { margin-top:1.6em; color:var(--accent); }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:18px; }
   .card { background:linear-gradient(180deg,#1f2550,#171b3a); border-radius:18px; overflow:hidden; text-decoration:none; color:var(--text); border:2px solid #2b3160; transition:.18s; display:block; box-shadow:0 6px 18px rgba(0,0,0,.3); }
   .card:hover { border-color:var(--accent); transform:translateY(-5px) rotate(-.4deg); box-shadow:0 12px 28px rgba(255,207,51,.18); }
   h1 { background:linear-gradient(90deg,#fff,#ffe066); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .card img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; background:#12163a; }
   .card div { padding:12px 14px 16px; } .card h3 { margin:0 0 4px; } .card p { margin:0; color:var(--muted); font-size:.92rem; }
-  .tag { display:inline-block; background:#262b52; color:var(--accent2); padding:2px 10px; border-radius:20px; font-size:.8rem; margin:0 6px 6px 0; }
+  .tag { display:inline-block; background:#262b52; color:var(--accent2); padding:2px 10px; border-radius:20px; font-size:.8rem; margin:0 0 6px 0; margin-inline-end:6px; }
   .player { position:relative; width:100%; background:#000; border-radius:12px; overflow:hidden; border:2px solid var(--accent); }
   .player iframe { width:100%; height:100%; border:0; display:block; }
   /* Fit the whole game on screen without scrolling: limit width by available height */
@@ -76,16 +88,21 @@ const fullTitle = title.includes('Benny Boss Games') ? title : `${title} | Benny
   .player:fullscreen { width:100vw; height:100vh; max-width:none; aspect-ratio:auto !important; border:0; border-radius:0; }
   .player:-webkit-full-screen { width:100vw; height:100vh; max-width:none; aspect-ratio:auto !important; border:0; border-radius:0; }
   .btn { background:var(--accent); color:#111; border:0; padding:10px 18px; border-radius:10px; font-weight:700; cursor:pointer; font-size:1rem; margin-top:10px; }
-  table { border-collapse:collapse; } td, th { padding:6px 14px; border-bottom:1px solid #262b52; text-align:left; }
+  table { border-collapse:collapse; } td, th { padding:6px 14px; border-bottom:1px solid #262b52; text-align:start; }
   kbd { background:#262b52; padding:2px 8px; border-radius:6px; border:1px solid #3a4180; }
   footer p { margin:0 0 6px; } footer nav a { padding:4px 2px; }
-  .skip { position:absolute; left:8px; top:-60px; background:var(--accent); color:#111; padding:10px 16px; border-radius:8px; font-weight:800; z-index:100; text-decoration:none; }
+  .skip { position:absolute; inset-inline-start:8px; top:-60px; background:var(--accent); color:#111; padding:10px 16px; border-radius:8px; font-weight:800; z-index:100; text-decoration:none; }
   .skip:focus { top:8px; }
   :focus-visible { outline:3px solid #fff; outline-offset:3px; box-shadow:0 0 0 6px #7c5cff; border-radius:6px; }
   main:focus { outline:none; box-shadow:none; }
   .top nav a[aria-current="page"] { color:#111; background:var(--accent); }
   .top nav a { min-height:44px; display:inline-block; }
   small { color:var(--muted); }
+  kbd { direction:ltr; unicode-bidi:isolate; display:inline-block; }
+  .langs { display:flex; gap:4px; }
+  .top nav.langs a { margin:0; padding:4px 10px; min-height:44px; display:inline-flex; align-items:center; font-size:.85rem; border:1px solid #3a4180; }
+  .top nav.langs a.on { background:var(--accent); color:#111; border-color:var(--accent); }
+  [dir="rtl"] .wm { direction:ltr; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }

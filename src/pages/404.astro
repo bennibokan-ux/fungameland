@@ -1,7 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import { ui } from '../lib/i18n';
 ---
-<Base title="Page not found" description="This page does not exist.">
-  <h1>Oops, page not found</h1>
-  <p><a href="/">Go back to the games →</a></p>
+<Base title={ui.en.notFoundTitle} description={ui.en.notFoundDesc} noAlt>
+  <h1>{ui.en.notFoundH}</h1>
+  <p><a href="/">{ui.en.notFoundLink}</a></p>
+  <p lang="ru"><a href="/ru/">{ui.ru.notFoundH}. {ui.ru.notFoundLink}</a></p>
+  <p lang="he" dir="rtl"><a href="/he/">{ui.he.notFoundH}. {ui.he.notFoundLink}</a></p>
 </Base>

@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui, href, cover, type Lang } from '../lib/i18n';
+import { games as allGames, loc } from '../lib/games';
+import CategoryChips from '../components/CategoryChips.astro';
+import featured from '../data/featured.json';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = ui[lang];
+const games = allGames.map((g) => loc(g, lang));
+const ld = {
+  '@context': 'https://schema.org', '@type': 'WebSite', name: 'Benny Boss Games', url: 'https://bennybossgames.com/',
+  description: t.homeDesc, inLanguage: lang,
+};
+// Big tile = the featured slug if set, otherwise the most popular game (games are sorted by popularity).
+const fg = games.find((g) => g.slug === featured.slug) ?? games[0];
+const isVideo = featured.type === 'video' && /^[\w-]{11}$/.test(featured.youtubeId ?? '');
+const isDemo = featured.type === 'game' && !!fg;
+const heroTitle = featured.title || (isVideo ? t.watchBenny : fg ? t.play(fg.title) : '');
+const rest = games.filter((g) => isVideo || g.slug !== fg?.slug);
+---
+<Base title={t.homeTitle} description={t.homeDesc} lang={lang} path="/">
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} slot="head" />
+  <h1 class="sr">{t.homeH1}</h1>
+
+  <div class="mosaic">
+    {(isVideo || fg) && (
+      <div class="tile big">
+        {isVideo ? (
+          <div class="video" data-id={featured.youtubeId} data-title={t.featuredVideo}>
+            <button type="button" class="vbtn" aria-label={t.playVideo(heroTitle)}>
+              <img src={`https://i.ytimg.com/vi/${featured.youtubeId}/maxresdefault.jpg`} alt="" width="1280" height="720" />
+              <span class="vplay" aria-hidden="true">▶</span>
+            </button>
+          </div>
+        ) : (
+          <>
+            <img src={cover(fg.slug, lang)} alt="" class="fill" />
+            {isDemo && <iframe class="fill" data-src={`/games/${fg.slug}/play.html?demo=1&lang=${lang}`} title={t.demoTitle(fg.title)} tabindex="-1" aria-hidden="true"></iframe>}
+            <a class="demolink" href={href(lang, `/games/${fg.slug}/`)}><span class="demobtn">▶ {heroTitle}</span></a>
+          </>
+        )}
+      </div>
+    )}
+    {rest.map((g) => (
+      <a class="tile" href={href(lang, `/games/${g.slug}/`)}>
+        <img class="fill" src={cover(g.slug, lang)} alt="" loading="lazy" />
+        <span class="cap">{g.title}</span>
+      </a>
+    ))}
+  </div>
+
+  <h2 class="more">{t.categoriesH}</h2>
+  <CategoryChips lang={lang} />
+
+  <style>
+    .mosaic { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); grid-auto-flow:dense; gap:10px; margin-top:6px; }
+    .tile { position:relative; display:block; aspect-ratio:1; border-radius:18px; overflow:hidden; background:#12163a; border:2px solid #2b3160; text-decoration:none; transition:transform .15s, border-color .15s; }
+    a.tile:hover { transform:scale(1.05); border-color:var(--accent); z-index:2; }
+    .tile.big { grid-column:span 3; grid-row:span 3; border:3px solid var(--accent); box-shadow:0 10px 40px rgba(124,92,255,.35); }
+    .fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border:0; display:block; pointer-events:none; }
+    .cap { position:absolute; left:0; right:0; bottom:0; padding:18px 8px 7px; background:linear-gradient(transparent,rgba(5,8,24,.92)); color:#fff; font-weight:800; font-size:.85rem; text-align:center; }
+    .demolink { position:absolute; inset:0; display:flex; align-items:flex-start; justify-content:center; padding:10px; text-decoration:none; }
+    .demobtn { background:var(--accent); color:#111; font-weight:800; font-size:1.1rem; padding:10px 22px; border-radius:30px; box-shadow:0 4px 14px rgba(0,0,0,.5); }
+    .video { position:absolute; inset:0; background:#000; }
+    .vbtn { all:unset; cursor:pointer; display:block; width:100%; height:100%; position:relative; }
+    .vbtn img { width:100%; height:100%; object-fit:cover; display:block; }
+    .vplay { position:absolute; inset:0; margin:auto; width:96px; height:96px; border-radius:50%; background:#ffcf33; color:#111; display:grid; place-items:center; font-size:2.6rem; padding-left:8px; }
+    .vbtn:focus-visible { outline:3px solid #fff; box-shadow:0 0 0 6px #7c5cff; }
+    .video iframe { width:100%; height:100%; border:0; display:block; }
+    h2.more { font-size:1.2rem; margin-top:1.6em; }
+    @media (max-width:640px) { .tile.big { grid-column:span 2; grid-row:span 2; } .mosaic { grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); } }
+  </style>
+  <script is:inline>
+    (function () {
+      var v = document.querySelector('.video');
+      if (v) v.querySelector('.vbtn').addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + v.dataset.id + '?autoplay=1&rel=0';
+        f.title = v.dataset.title || 'Video'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+        v.replaceChildren(f); f.focus();
+      });
+      var d = document.querySelector('.tile.big iframe');
+      if (d && d.dataset.src && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.src = d.dataset.src;
+    })();
+  </script>
+</Base>

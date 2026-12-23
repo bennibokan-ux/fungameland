@@ -11,6 +11,15 @@
 (() => {
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
   const W = 640, H = 480;
+  // Language: the site passes ?lang=ru or ?lang=he (English is the default).
+  const LANG = (/[?&]lang=(ru|he)/.exec(location.search) || [])[1] || 'en';
+  document.documentElement.lang = LANG; if (LANG === 'he') cv.dir = 'rtl';
+  const EN = { docTitle: 'Star Race', title: 'STAR RACE', over: 'GAME OVER', score: n => 'Score: ' + n, best: n => 'Best: ' + n, start: 'Press Space / tap to start', again: 'Press Space / tap to play again', hint: 'Arrow keys or A / D to move. Drag on touch screens.' };
+  const TR = {
+    ru: { docTitle: 'Гонка звёзд', title: 'ГОНКА ЗВЁЗД', over: 'ИГРА ОКОНЧЕНА', score: n => 'Счёт: ' + n, best: n => 'Рекорд: ' + n, start: 'Нажмите пробел или коснитесь, чтобы начать', again: 'Нажмите пробел или коснитесь, чтобы играть снова', hint: 'Стрелки или A / D - движение. На сенсорном экране - тяните.' },
+    he: { docTitle: 'מרוץ כוכבים', title: 'מרוץ כוכבים', over: 'המשחק נגמר', score: n => 'ניקוד: ' + n, best: n => 'שיא: ' + n, start: 'לחצו על רווח או הקישו כדי להתחיל', again: 'לחצו על רווח או הקישו כדי לשחק שוב', hint: 'חצים או A / D להזזה. במסך מגע - גררו.' },
+  };
+  const X = Object.assign({}, EN, TR[LANG]); document.title = X.docTitle;
   let state = 'menu', score = 0, lives = 3, t = 0, best = +localStorage.getItem('stardodger-best') || 0;
   const ship = { x: W / 2, y: H - 50, w: 34, h: 30, speed: 330 };
   let rocks = [], stars = [], bg = [];
@@ -92,16 +101,16 @@
       ctx.fillStyle = '#ff7a3d'; ctx.fillRect(ship.x - 4, ship.y + 8, 8, 6 + Math.random() * 6);
     }
     ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'left';
-    ctx.fillText('Score: ' + Math.floor(score), 12, 28); ctx.textAlign = 'right';
-    ctx.fillText('Best: ' + Math.floor(best), W - 12, 28); ctx.fillText('♥'.repeat(Math.max(lives, 0)), W - 12, 54);
+    ctx.fillText(X.score(Math.floor(score)), 12, 28); ctx.textAlign = 'right';
+    ctx.fillText(X.best(Math.floor(best)), W - 12, 28); ctx.fillText('♥'.repeat(Math.max(lives, 0)), W - 12, 54);
     ctx.textAlign = 'center';
     if (state !== 'play') {
       ctx.fillStyle = 'rgba(5,8,24,.7)'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#ffcf33'; ctx.font = 'bold 48px system-ui'; ctx.fillText(state === 'menu' ? 'STAR RACE' : 'GAME OVER', W / 2, 190);
+      ctx.fillStyle = '#ffcf33'; ctx.font = 'bold 48px system-ui'; ctx.fillText(state === 'menu' ? X.title : X.over, W / 2, 190);
       ctx.fillStyle = '#fff'; ctx.font = '22px system-ui';
-      if (state === 'over') ctx.fillText('Score: ' + Math.floor(score), W / 2, 235);
-      ctx.fillText('Press Space / tap to ' + (state === 'menu' ? 'start' : 'play again'), W / 2, 285);
-      ctx.fillStyle = '#a9b0d6'; ctx.font = '16px system-ui'; ctx.fillText('Arrow keys or A / D to move. Drag on touch screens.', W / 2, 320);
+      if (state === 'over') ctx.fillText(X.score(Math.floor(score)), W / 2, 235);
+      ctx.fillText(state === 'menu' ? X.start : X.again, W / 2, 285);
+      ctx.fillStyle = '#a9b0d6'; ctx.font = '16px system-ui'; ctx.fillText(X.hint, W / 2, 320);
     }
   }
 

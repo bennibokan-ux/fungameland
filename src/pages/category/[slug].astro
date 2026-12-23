@@ -1,25 +1,10 @@
 ---
-import Base from '../../layouts/Base.astro';
-import CategoryChips from '../../components/CategoryChips.astro';
+import Category from '../../views/Category.astro';
 import { categories, gamesIn } from '../../lib/categories';
 export function getStaticPaths() {
   // Only categories that already have games get a page (no empty pages for search engines).
   return categories.filter((c) => gamesIn(c.slug).length > 0).map((c) => ({ params: { slug: c.slug }, props: { cat: c } }));
 }
 const { cat } = Astro.props;
-const list = gamesIn(cat.slug);
 ---
-<Base title={`Free ${cat.name} Games - Play Online`} description={`${cat.blurb} Play free ${cat.name.toLowerCase()} games online in your browser: no download, no sign-up.`}>
-  <p><a href="/">← All games</a></p>
-  <h1>{cat.emoji} {cat.name} games</h1>
-  <p>{cat.blurb}</p>
-  <CategoryChips active={cat.slug} />
-  <div class="grid">
-    {list.map((g) => (
-      <a class="card" href={`/games/${g.slug}/`}>
-        <img src={`/games/${g.slug}/cover.svg`} alt={`${g.title} cover`} loading="lazy" />
-        <div><h3>{g.title}</h3><p>{g.description}</p></div>
-      </a>
-    ))}
-  </div>
-</Base>
+<Category lang="en" cat={cat} />

@@ -13,6 +13,15 @@
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
   const W = 640, H = 480, ROAD = 320, RL = (W - ROAD) / 2, RR = RL + ROAD;
   const DEMO = /[?&]demo=1/.test(location.search);
+  // Language: the site passes ?lang=ru or ?lang=he (English is the default).
+  const LANG = (/[?&]lang=(ru|he)/.exec(location.search) || [])[1] || 'en';
+  document.documentElement.lang = LANG; if (LANG === 'he') cv.dir = 'rtl';
+  const EN = { docTitle: 'Car Race', title: 'CAR RACE', aria: 'Car Race game. Use left and right arrow keys to steer.', score: n => 'Score: ' + n, best: n => 'Best: ' + n, speed: (n, b) => n + ' km/h' + (b ? '  BOOST!' : ''), paused: 'PAUSED', crash: 'CRASH!', final: (n, nb) => 'Score: ' + n + (nb ? '  (new best!)' : ''), cont: 'Press P or tap to continue', start: 'Press Space / tap to start', again: 'Press Space / tap to race again', steer: '\u2190 \u2192 or A D to steer \u00b7 P to pause', touch: 'Touch: drag left or right', orbs: 'Grab yellow orbs for a speed boost and bonus points!' };
+  const TR = {
+    ru: { docTitle: 'Гонка машинок', title: 'ГОНКА МАШИНОК', aria: 'Игра «Гонка машинок». Управляйте машиной стрелками влево и вправо.', score: n => 'Счёт: ' + n, best: n => 'Рекорд: ' + n, speed: (n, b) => n + ' км/ч' + (b ? '  УСКОРЕНИЕ!' : ''), paused: 'ПАУЗА', crash: 'АВАРИЯ!', final: (n, nb) => 'Счёт: ' + n + (nb ? '  (новый рекорд!)' : ''), cont: 'Нажмите P или коснитесь, чтобы продолжить', start: 'Нажмите пробел или коснитесь, чтобы начать', again: 'Нажмите пробел или коснитесь, чтобы ехать снова', steer: '\u2190 \u2192 или A D - руль \u00b7 P - пауза', touch: 'Касание: тяните влево или вправо', orbs: 'Хватайте жёлтые шары: ускорение и бонусные очки!' },
+    he: { docTitle: 'מרוץ מכוניות', title: 'מרוץ מכוניות', aria: 'המשחק מרוץ מכוניות. השתמשו בחצים שמאלה וימינה כדי להיגות.', score: n => 'ניקוד: ' + n, best: n => 'שיא: ' + n, speed: (n, b) => n + ' קמ"ש' + (b ? '  האצה!' : ''), paused: 'מושהה', crash: 'תאונה!', final: (n, nb) => 'ניקוד: ' + n + (nb ? '  (שיא חדש!)' : ''), cont: 'לחצו P או הקישו כדי להמשיך', start: 'לחצו על רווח או הקישו כדי להתחיל', again: 'לחצו על רווח או הקישו כדי לנסוע שוב', steer: '\u2190 \u2192 או A D להיגוי \u00b7 P להשהיה', touch: 'מגע: גררו שמאלה או ימינה', orbs: 'אספו כדורים צהובים להאצה ולנקודות בונוס!' },
+  };
+  const X = Object.assign({}, EN, TR[LANG]); document.title = X.docTitle; cv.setAttribute('aria-label', X.aria);
   let state = 'menu', score = 0, lives = 3, speed = 0, dist = 0, boost = 0, flash = 0, demoWait = 0;
   let best = +localStorage.getItem('neonracer-best') || 0;
   const car = { x: W / 2, y: H - 90, w: 34, h: 60, inv: 0 };
@@ -108,18 +117,18 @@
     if (flash > 0) { ctx.fillStyle = `rgba(255,40,40,${flash * 1.6})`; ctx.fillRect(0, 0, W, H); }
     // HUD
     ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui';
-    ctx.fillText('Score: ' + Math.floor(score), 14, 28); ctx.textAlign = 'right';
-    ctx.fillText('Best: ' + Math.floor(best), W - 14, 28); ctx.fillStyle = '#ff3d8b'; ctx.fillText('♥'.repeat(Math.max(lives, 0)), W - 14, 54);
-    ctx.fillStyle = '#9ff'; ctx.textAlign = 'left'; ctx.font = '16px system-ui'; ctx.fillText(Math.round(speed * (boost > 0 ? 1.35 : 1) / 3) + ' km/h' + (boost > 0 ? '  BOOST!' : ''), 14, 52);
+    ctx.fillText(X.score(Math.floor(score)), 14, 28); ctx.textAlign = 'right';
+    ctx.fillText(X.best(Math.floor(best)), W - 14, 28); ctx.fillStyle = '#ff3d8b'; ctx.fillText('♥'.repeat(Math.max(lives, 0)), W - 14, 54);
+    ctx.fillStyle = '#9ff'; ctx.textAlign = 'left'; ctx.font = '16px system-ui'; ctx.fillText(X.speed(Math.round(speed * (boost > 0 ? 1.35 : 1) / 3), boost > 0), 14, 52);
     ctx.textAlign = 'center';
     if (state !== 'play' || paused) {
       ctx.fillStyle = 'rgba(5,3,15,.74)'; ctx.fillRect(0, 0, W, H);
       glow('#ff3dd0', 20); ctx.fillStyle = '#ffe14d'; ctx.font = 'bold 54px system-ui';
-      ctx.fillText(paused ? 'PAUSED' : state === 'menu' ? 'CAR RACE' : 'CRASH!', W / 2, 150); ctx.shadowBlur = 0;
+      ctx.fillText(paused ? X.paused : state === 'menu' ? X.title : X.crash, W / 2, 150); ctx.shadowBlur = 0;
       ctx.fillStyle = '#fff'; ctx.font = '22px system-ui';
-      if (state === 'over') ctx.fillText('Score: ' + Math.floor(score) + (score >= best && score > 0 ? '  (new best!)' : ''), W / 2, 195);
-      ctx.fillText(paused ? 'Press P or tap to continue' : 'Press Space / tap to ' + (state === 'menu' ? 'start' : 'race again'), W / 2, 240);
-      if (state === 'menu' && !DEMO) { ctx.font = '18px system-ui'; ctx.fillStyle = '#9ff'; ctx.fillText('← → or A D to steer · P to pause', W / 2, 290); ctx.fillText('Touch: drag left or right', W / 2, 318); ctx.fillStyle = '#ffe14d'; ctx.fillText('Grab yellow orbs for a speed boost and bonus points!', W / 2, 360); }
+      if (state === 'over') ctx.fillText(X.final(Math.floor(score), score >= best && score > 0), W / 2, 195);
+      ctx.fillText(paused ? X.cont : state === 'menu' ? X.start : X.again, W / 2, 240);
+      if (state === 'menu' && !DEMO) { ctx.font = '18px system-ui'; ctx.fillStyle = '#9ff'; ctx.fillText(X.steer, W / 2, 290); ctx.fillText(X.touch, W / 2, 318); ctx.fillStyle = '#ffe14d'; ctx.fillText(X.orbs, W / 2, 360); }
     }
   }
 
