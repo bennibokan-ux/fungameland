@@ -13,6 +13,16 @@ const cur = (p: string) => (path === p ? 'page' : undefined);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {!noAlt && lang === 'en' && <script is:inline>
+      // First visit: open the site in the phone / browser language. A choice made with the language button wins.
+      (function () {
+        try {
+          var want = localStorage.getItem('lang');
+          if (!want) { var n = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(); want = /^ru/.test(n) ? 'ru' : /^(he|iw)/.test(n) ? 'he' : 'en'; }
+          if (want === 'ru' || want === 'he') location.replace('/' + want + location.pathname + location.search + location.hash);
+        } catch (e) {}
+      })();
+    </script>}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -40,17 +50,26 @@ const cur = (p: string) => (path === p ? 'page' : undefined);
         <a href={href(lang, '/categories/')} aria-current={cur('/categories/')}>{t.navCategories}</a>
         <a href={href(lang, '/about/')} aria-current={cur('/about/')}>{t.navAbout}</a>
       </nav>
-      <nav class="langs" aria-label={t.langLabel}>
-        {locales.map((l) => l === lang
-          ? <a class="lang on" href={href(l, path)} lang={l} hreflang={l} aria-current="true">{langNames[l]}</a>
-          : <a class="lang" href={href(l, path)} lang={l} hreflang={l}>{langNames[l]}</a>)}
-      </nav>
+      <details class="langs">
+        <summary aria-label={`${t.langLabel}: ${langNames[lang]}`}><span aria-hidden="true">🌐</span> {({ en: 'EN', ru: 'RU', he: 'עב' })[lang]} <span aria-hidden="true">▾</span></summary>
+        <nav aria-label={t.langLabel}>
+          {locales.map((l) => <a class:list={['lang', { on: l === lang }]} href={href(l, path)} lang={l} hreflang={l} data-lang={l} aria-current={l === lang ? 'true' : undefined}>{langNames[l]}</a>)}
+        </nav>
+      </details>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <footer>
       <p>© {new Date().getFullYear()} Benny Boss Games - {t.footer} - Benny-B</p>
       <nav aria-label={t.navFooter}><a href={href(lang, '/about/')}>{t.navAbout}</a> · <a href={href(lang, '/privacy/')}>{t.privacy}</a> · <a href={href(lang, '/terms/')}>{t.terms}</a> · <a href={href(lang, '/accessibility/')}>{t.accessibility}</a></nav>
     </footer>
+    <script is:inline>
+      (function () {
+        var menu = document.querySelector('details.langs');
+        menu.addEventListener('click', function (e) { var a = e.target.closest('a[data-lang]'); if (a) { try { localStorage.setItem('lang', a.dataset.lang); } catch (x) {} } });
+        document.addEventListener('click', function (e) { if (!menu.contains(e.target)) menu.open = false; });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+      })();
+    </script>
   </body>
 </html>
 
@@ -99,9 +118,23 @@ const cur = (p: string) => (path === p ? 'page' : undefined);
   .top nav a { min-height:44px; display:inline-block; }
   small { color:var(--muted); }
   kbd { direction:ltr; unicode-bidi:isolate; display:inline-block; }
-  .langs { display:flex; gap:4px; }
-  .top nav.langs a { margin:0; padding:4px 10px; min-height:44px; display:inline-flex; align-items:center; font-size:.85rem; border:1px solid #3a4180; }
-  .top nav.langs a.on { background:var(--accent); color:#111; border-color:var(--accent); }
+  .langs { position:relative; }
+  .langs summary { list-style:none; cursor:pointer; min-height:44px; display:flex; align-items:center; gap:6px; padding:4px 14px; border:1px solid #3a4180; border-radius:22px; font-weight:800; white-space:nowrap; }
+  .langs summary::-webkit-details-marker { display:none; }
+  .langs[open] summary { border-color:var(--accent); }
+  .langs nav { position:absolute; inset-inline-end:0; top:calc(100% + 6px); display:flex; flex-direction:column; gap:4px; min-width:160px; padding:8px; background:#1a1f3d; border:1px solid #3a4180; border-radius:16px; box-shadow:0 12px 28px rgba(0,0,0,.5); }
+  .top .langs nav a { margin:0; display:flex; align-items:center; }
+  .top .langs nav a.on { background:var(--accent); color:#111; }
+  @media (max-width:600px) {
+    .top { position:relative; padding:8px 12px; gap:4px; }
+    .wmimg { height:40px; }
+    .langs { order:1; }
+    .top > nav { order:2; width:100%; display:flex; justify-content:space-between; }
+    .top > nav a { margin:0; padding:8px 10px; min-height:40px; }
+    main { padding-top:12px; }
+    .player { width:calc(100% + 32px); min-width:0; margin-inline:-16px; border-width:2px 0; border-radius:0; }
+    .player.tall { aspect-ratio:2 / 3 !important; max-height:calc(100svh - 120px); }
+  }
   [dir="rtl"] .wm { direction:ltr; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   @media (prefers-reduced-motion: reduce) {

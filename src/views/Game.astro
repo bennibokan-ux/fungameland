@@ -17,21 +17,25 @@ const ld = {
 };
 const [aw, ah] = (game.aspect ?? '4 / 3').split('/').map((n) => parseFloat(n));
 const ar = aw && ah ? (aw / ah).toFixed(4) : '1.3333';
+// Games that stretch their own playfield to fill a phone held upright.
+const TALL = ['neon-racer', 'star-dodger'];
 const others = games.filter((g) => g.slug !== game.slug).slice(0, 4).map((g) => loc(g, lang));
 ---
 <Base title={t.gameTitle(game.title)} description={game.description} image={cover(game.slug, lang)} lang={lang} path={`/games/${game.slug}/`}>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} slot="head" />
-  <p><a href={href(lang, '/')}>{t.backArrow} {t.back}</a></p>
-  <h1>{game.title}</h1>
+  <div class="ghead">
+    <a class="backlink" href={href(lang, '/')}><span aria-hidden="true">{t.backArrow}</span> {t.back}</a>
+    <h1>{game.title}</h1>
+  </div>
+  <div class:list={['player', { tall: TALL.includes(game.slug) }]} id="player" data-ar={ar} style={`aspect-ratio:${game.aspect ?? '4 / 3'};--ar:${ar}`}>
+    <iframe src={`/games/${game.slug}/play.html?lang=${lang}`} title={game.title} allow="fullscreen; gamepad" loading="eager"></iframe>
+  </div>
+  <button class="btn" id="fs" type="button"><span aria-hidden="true">⛶</span> {t.fullscreen}</button>
   <div>
     {game.categories.map((s) => { const c0 = catBySlug(s); const c = c0 && locCat(c0, lang); return c ? <a class="tag" href={href(lang, `/category/${s}/`)}>{c.emoji} {c.name}</a> : null; })}
     {game.tags.map((x) => <span class="tag">{x}</span>)}
   </div>
-  <div class="player" id="player" style={`aspect-ratio:${game.aspect ?? '4 / 3'};--ar:${ar}`}>
-    <iframe src={`/games/${game.slug}/play.html?lang=${lang}`} title={game.title} allow="fullscreen; gamepad" loading="eager"></iframe>
-  </div>
-  <button class="btn" id="fs" type="button"><span aria-hidden="true">⛶</span> {t.fullscreen}</button>
-  <p><small set:html={t.kbdHint} /></p>
+  <p class="kbdhint"><small set:html={t.kbdHint} /></p>
 
   {game.youtubeId && /^[\w-]{11}$/.test(game.youtubeId) && (<>
     <h2>{t.watchH(game.title)}</h2>
@@ -68,6 +72,10 @@ const others = games.filter((g) => g.slug !== game.slug).slice(0, 4).map((g) => 
     </div>
   </>)}
   <style>
+    @media (max-width:600px) { .kbdhint { display:none; } .ghead h1 { font-size:1.25rem; } .ghead { margin-bottom:8px; } }
+    .ghead { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+    .ghead h1 { margin:0; line-height:1.2; min-width:0; }
+    .backlink { flex:none; display:inline-flex; align-items:center; gap:4px; min-height:40px; padding:4px 14px; border:1px solid #3a4180; border-radius:20px; text-decoration:none; font-weight:700; font-size:.9rem; white-space:nowrap; }
     .video { position:relative; aspect-ratio:16/9; max-width:720px; background:#000; border-radius:12px; overflow:hidden; border:2px solid #2b3160; }
     .vbtn { all:unset; cursor:pointer; display:block; width:100%; height:100%; position:relative; }
     .vbtn img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -89,7 +97,9 @@ const others = games.filter((g) => g.slug !== game.slug).slice(0, 4).map((g) => 
     });
     document.getElementById('fs').addEventListener('click', () => {
       const p = document.getElementById('player');
-      (p.requestFullscreen || p.webkitRequestFullscreen).call(p);
+      const done = (p.requestFullscreen || p.webkitRequestFullscreen).call(p);
+      // Wide games: turn the phone screen sideways in full screen (Android).
+      if (done && Number(p.dataset.ar) > 1.5 && screen.orientation && screen.orientation.lock) done.then(() => screen.orientation.lock('landscape')).catch(() => {});
     });
   </script>
 </Base>

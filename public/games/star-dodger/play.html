@@ -10,7 +10,9 @@
 <script>
 (() => {
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-  const W = 640, H = 480;
+  // On a phone held upright the playfield gets taller so it fills the screen.
+  const W = 640, H = Math.round(W * Math.max(.75, Math.min(1.6, innerHeight / innerWidth || .75)));
+  cv.height = H;
   // Language: the site passes ?lang=ru or ?lang=he (English is the default).
   const LANG = (/[?&]lang=(ru|he)/.exec(location.search) || [])[1] || 'en';
   document.documentElement.lang = LANG; if (LANG === 'he') cv.dir = 'rtl';

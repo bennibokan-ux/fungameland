@@ -11,7 +11,9 @@
 <script>
 (() => {
   const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-  const W = 640, H = 480, ROAD = 320, RL = (W - ROAD) / 2, RR = RL + ROAD;
+  // On a phone held upright the playfield gets taller so it fills the screen.
+  const W = 640, H = Math.round(W * Math.max(.75, Math.min(1.6, innerHeight / innerWidth || .75))), ROAD = 320, RL = (W - ROAD) / 2, RR = RL + ROAD;
+  cv.height = H;
   const DEMO = /[?&]demo=1/.test(location.search);
   // Language: the site passes ?lang=ru or ?lang=he (English is the default).
   const LANG = (/[?&]lang=(ru|he)/.exec(location.search) || [])[1] || 'en';
