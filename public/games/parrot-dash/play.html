@@ -238,7 +238,7 @@
     { id: 'golden', price: 600, body: '#f0a81a', head: '#ffc22e', wing: '#e88a12', tip: '#c9500f', tail: '#ff6a1f', crest: '#fff0a0', beak: '#fff3d0', big: true, sparkle: true },
   ];
 
-  // our parrot, seen from behind: no eyes, the beak peeks out on the side it is turning to
+  // our parrot, seen from behind: one eye and the beak peek out on the side it is turning to
   function hero(x, y, r, t, tilt, sk, side) {
     const w = Math.sin(t * 14) * .75;
     ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
@@ -255,6 +255,9 @@
     if (sk.long) poly([r * 1.15, -r * .72, r * 1.35, -r * .64, r * .98, -r * .6], '#1d1f27');
     ctx.restore();
     ball(0, -r * .78, r * .58, r * .56, sk.head);
+    // one eye, on the same side as the beak
+    const ex = side * r * .3, ey = -r * .86;
+    circle(ex, ey, r * .18, '#2a2f3d'); circle(ex, ey, r * .155, '#fff'); circle(ex + side * r * .03, ey, r * .09, '#14100c'); circle(ex + side * r * .06, ey - r * .04, r * .033, '#fff');
     const n = sk.big ? 3 : 2;
     for (let i = 0; i <= n; i++) feather((i - n / 2) * r * .1, -r * 1.22, -Math.PI / 2 + (i - n / 2) * .36 - side * .35, r * (sk.big ? .8 : .5), r * .09, sk.crest);
     ctx.restore();
