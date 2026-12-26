@@ -140,8 +140,9 @@
   cv.addEventListener('pointermove', e => { if (state === 'play' && (e.buttons || e.pointerType === 'touch')) pointerX = toGame(e).x; });
   addEventListener('pointerup', () => pointerX = null);
   addEventListener('blur', () => { if (state === 'play' && !DEMO) paused = true; });
+  const keyOf = e => /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : e.key.toLowerCase();
   addEventListener('keydown', e => {
-    const k = e.key.toLowerCase(); keys[k] = true;
+    const k = keyOf(e); keys[k] = true;
     if ([' ', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(k)) e.preventDefault();
     if (state === 'play') { if (k === 'p') paused = !paused; return; }
     if (state === 'menu' || state === 'over') {
@@ -157,7 +158,7 @@
       else if (k === ' ' || k === 'enter') equipAt(wd.row, wd.col);
     }
   });
-  addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+  addEventListener('keyup', e => keys[keyOf(e)] = false);
   function go(s) { state = s; if (s === 'eggs') { egg.phase = 'idle'; egg.msg = ''; } }
   function equipAt(row, col) { const r = ROWS[row], it = r.list[col]; if (save.owned[r.key].includes(it.id)) { save.eq[r.key] = it.id; store(); } }
 

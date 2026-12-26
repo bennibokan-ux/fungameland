@@ -1,12 +1,12 @@
 {
   "title": "Gnome Sword Spin",
-  "description": "A little gnome with a spinning sword against crowds of silly monsters. Level up, grab more swords and bombs, and see how long you last!",
+  "description": "A little gnome with a spinning sword against silly monsters. Travel through five magic lands, grab more swords and bombs, and beat the big bosses!",
   "about": "You are a brave little gnome in a big meadow. A magic sword spins around you all by itself, and you only have to run. Monsters drop sparkly gems. Collect them to level up and pick a new power. The game never ends, it just gets wilder.",
   "howToPlay": [
     "Run around the meadow. Your sword hits any monster it touches.",
     "Pick up the gems that monsters leave behind.",
     "When you level up, choose one of three powers: more swords, bombs, speed and more.",
-    "Beat the big monster for a treasure chest with a bonus power.",
+    "Beat the big monster to get a treasure chest and travel to the next land: meadow, forest, snow, desert and lava cave.",
     "Do not let the monsters bump into you too many times."
   ],
   "goal": "Survive as long as you can and chase away as many monsters as possible.",
@@ -50,13 +50,13 @@
   "i18n": {
     "ru": {
       "title": "Гномик и мечи",
-      "description": "Маленький гномик с крутящимся мечом против толпы смешных монстров. Прокачивайся, бери новые мечи и бомбы и держись как можно дольше!",
+      "description": "Маленький гномик с крутящимся мечом против смешных монстров. Пройди пять волшебных миров, бери новые мечи и бомбы и победи больших боссов!",
       "about": "Ты храбрый гномик на большой поляне. Волшебный меч сам крутится вокруг тебя, а тебе нужно только бегать. Из монстров выпадают блестящие кристаллы: собирай их, повышай уровень и выбирай новую силу. Игра бесконечная и становится всё веселее.",
       "howToPlay": [
         "Бегай по поляне: меч бьёт каждого монстра, которого касается.",
         "Подбирай кристаллы, которые остаются после монстров.",
         "На новом уровне выбери одну из трёх сил: ещё меч, бомбы, скорость и другое.",
-        "Победи большого монстра и получи сундук с бонусом.",
+        "Победи большого монстра: получишь сундук и попадёшь в следующий мир: поляна, лес, снег, пустыня и лавовая пещера.",
         "Не давай монстрам слишком часто тебя задевать."
       ],
       "goal": "Продержаться как можно дольше и прогнать как можно больше монстров.",
@@ -85,13 +85,13 @@
     },
     "he": {
       "title": "הגמד והחרבות",
-      "description": "גמד קטן עם חרב מסתובבת מול המוני מפלצות מצחיקות. עלו דרגות, קחו עוד חרבות ופצצות ובדקו כמה זמן תחזיקו!",
+      "description": "גמד קטן עם חרב מסתובבת מול מפלצות מצחיקות. עברו חמישה עולמות קסומים, קחו עוד חרבות ופצצות ונצחו את הבוסים הגדולים!",
       "about": "אתם גמד קטן ואמיץ באחו גדול. חרב קסמים מסתובבת סביבכם לבד, ואתם רק צריכים לרוץ. המפלצות משאירות יהלומים נוצצים: אספו אותם, עלו דרגה ובחרו כוח חדש. המשחק לא נגמר, הוא רק נהיה סוער יותר.",
       "howToPlay": [
         "רוצו באחו. החרב פוגעת בכל מפלצת שהיא נוגעת בה.",
         "אספו את היהלומים שהמפלצות משאירות.",
         "כשעולים דרגה בוחרים אחד משלושה כוחות: עוד חרב, פצצות, מהירות ועוד.",
-        "נצחו את המפלצת הענקית וקבלו תיבת אוצר עם בונוס.",
+        "נצחו את המפלצת הענקית כדי לקבל תיבת אוצר ולעבור לעולם הבא: אחו, יער, שלג, מדבר ומערת לבה.",
         "אל תתנו למפלצות להיתקל בכם יותר מדי פעמים."
       ],
       "goal": "לשרוד כמה שיותר זמן ולגרש כמה שיותר מפלצות.",

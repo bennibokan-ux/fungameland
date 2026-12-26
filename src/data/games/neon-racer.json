@@ -1,11 +1,11 @@
 {
   "title": "Car Race",
-  "description": "Race down a glowing neon road, weave between cars and grab golden orbs for a speed boost in this free racing game.",
-  "about": "Car Race is a fast racing game on a glowing night road. Other cars and red barriers come at you, and the road gets faster the longer you drive. Steer your green car, grab the yellow orbs for a speed boost and bonus points, and see how far you can go. It works on a computer and on touch screens.",
+  "description": "Race down a busy highway, weave between cars and grab nitro cans for a speed boost in this free racing game.",
+  "about": "Car Race is a fast racing game on a busy highway. Other cars and red barriers come at you, and the road gets faster the longer you drive. Steer your green car, grab the yellow nitro cans for a speed boost and bonus points, and see how far you can go. It works on a computer and on touch screens.",
   "howToPlay": [
     "Press Space (or tap the screen) to start the race.",
     "Steer left and right to dodge the other cars and the red barriers.",
-    "Drive into yellow orbs to get a speed boost and 25 bonus points.",
+    "Drive into yellow nitro cans to get a speed boost and 25 bonus points.",
     "You have 3 lives. After a crash your car blinks and is safe for a moment.",
     "The longer you drive, the faster it gets. Press P to pause."
   ],
@@ -30,7 +30,7 @@
   ],
   "tags": [
     "Racing",
-    "Neon",
+    "Highway",
     "Cars",
     "Singleplayer"
   ],
@@ -45,12 +45,12 @@
   "i18n": {
     "ru": {
       "title": "Гонка машинок",
-      "description": "Мчитесь по светящейся неоновой дороге, лавируйте между машинами и хватайте золотые шары для ускорения в этой бесплатной гонке.",
-      "about": "«Гонка машинок» - быстрая гонка на светящейся ночной дороге. Навстречу вам едут другие машины и красные барьеры, а чем дольше вы едете, тем быстрее становится дорога. Управляйте зелёной машиной, хватайте жёлтые шары для ускорения и бонусных очков и узнайте, как далеко вы доедете. Игра работает на компьютере и на сенсорных экранах.",
+      "description": "Мчитесь по загородному шоссе, лавируйте между машинами и хватайте баллоны нитро для ускорения в этой бесплатной гонке.",
+      "about": "«Гонка машинок» - быстрая гонка на загородном шоссе. Навстречу вам едут другие машины и красные барьеры, а чем дольше вы едете, тем быстрее становится дорога. Управляйте зелёной машиной, хватайте жёлтые баллоны нитро для ускорения и бонусных очков и узнайте, как далеко вы доедете. Игра работает на компьютере и на сенсорных экранах.",
       "howToPlay": [
         "Нажмите пробел (или коснитесь экрана), чтобы начать гонку.",
         "Поворачивайте влево и вправо, чтобы уворачиваться от других машин и красных барьеров.",
-        "Въезжайте в жёлтые шары: они дают ускорение и 25 бонусных очков.",
+        "Въезжайте в жёлтые баллоны нитро: они дают ускорение и 25 бонусных очков.",
         "У вас 3 жизни. После аварии машина мигает и ненадолго становится неуязвимой.",
         "Чем дольше вы едете, тем быстрее становится гонка. Нажмите P, чтобы поставить на паузу."
       ],
@@ -76,12 +76,12 @@
     },
     "he": {
       "title": "מרוץ מכוניות",
-      "description": "דוהרים בכביש ניאון זוהר, מתחמקים בין המכוניות ואוספים כדורי זהב להאצה, במשחק מירוצים חינמי.",
-      "about": "מרוץ מכוניות הוא משחק מירוצים מהיר בכביש לילה זוהר. מכוניות אחרות ומחסומים אדומים באים לקראתכם, והכביש נהיה מהיר יותר ככל שנוסעים זמן רב יותר. נהגו במכונית הירוקה, אספו כדורים צהובים להאצה ולנקודות בונוס, וראו עד כמה רחוק תגיעו. המשחק עובד במחשב ובמסכי מגע.",
+      "description": "דוהרים בכביש מהיר, מתחמקים בין המכוניות ואוספים מכלי ניטרו להאצה, במשחק מירוצים חינמי.",
+      "about": "מרוץ מכוניות הוא משחק מירוצים מהיר בכביש מהיר. מכוניות אחרות ומחסומים אדומים באים לקראתכם, והכביש נהיה מהיר יותר ככל שנוסעים זמן רב יותר. נהגו במכונית הירוקה, אספו מכלי ניטרו צהובים להאצה ולנקודות בונוס, וראו עד כמה רחוק תגיעו. המשחק עובד במחשב ובמסכי מגע.",
       "howToPlay": [
         "לחצו על רווח (או הקישו על המסך) כדי להתחיל במירוץ.",
         "היגו שמאלה וימינה כדי להתחמק ממכוניות אחרות ומהמחסומים האדומים.",
-        "היכנסו לכדורים הצהובים כדי לקבל האצה ו-25 נקודות בונוס.",
+        "היכנסו למכלי הניטרו הצהובים כדי לקבל האצה ו-25 נקודות בונוס.",
         "יש לכם 3 חיים. אחרי תאונה המכונית מהבהבת ולרגע מוגנת.",
         "ככל שנוסעים יותר זמן, המירוץ נהיה מהיר יותר. לחצו P להשהיה."
       ],

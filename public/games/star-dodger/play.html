@@ -28,12 +28,13 @@
   for (let i = 0; i < 70; i++) bg.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 2 + .5 });
   const keys = {}; let pointerX = null;
 
+  const keyOf = e => /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : e.key.toLowerCase();
   addEventListener('keydown', e => {
-    keys[e.key.toLowerCase()] = true;
+    keys[keyOf(e)] = true;
     if ([' ', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase())) e.preventDefault();
     if ((e.key === ' ' || e.key === 'Enter') && state !== 'play') start();
   });
-  addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+  addEventListener('keyup', e => keys[keyOf(e)] = false);
 
   function toGame(ev) { const r = cv.getBoundingClientRect(); return (ev.clientX - r.left) * W / r.width; }
   cv.addEventListener('pointerdown', e => { if (state !== 'play') start(); pointerX = toGame(e); });

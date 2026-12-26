@@ -15,9 +15,9 @@
   // Language: the site passes ?lang=ru or ?lang=he (English is the default).
   const LANG = (/[?&]lang=(ru|he)/.exec(location.search) || [])[1] || 'en';
   const TR = {
-    en: { title: 'PARROT SKY DASH', aria: 'Parrot Sky Dash. Fly left, right, up and down with the arrow keys and dodge the other birds.', start: 'Tap or press Space to fly', move: 'Swipe or arrow keys: left, right, up, down', hint: 'Dodge the birds, trees and storm clouds!', seeds: n => 'Seeds: ' + n, dist: n => n + ' m', best: (m, s) => 'Best: ' + m + ' m · ' + s + ' seeds', paused: 'PAUSED', cont: 'Tap or press P to continue', over: 'BONK!', result: (m, s) => 'You flew ' + m + ' m and got ' + s + ' seeds', record: 'NEW RECORD!', again: 'Tap or press Space to fly again', shield: 'Bubble!' },
-    ru: { title: 'ПОПУГАЙ В ПОЛЁТЕ', aria: 'Попугай в полёте. Летайте влево, вправо, вверх и вниз стрелками и уворачивайтесь от других птиц.', start: 'Коснитесь или нажмите пробел', move: 'Свайп или стрелки: влево, вправо, вверх, вниз', hint: 'Облетай птиц, деревья и тучи!', seeds: n => 'Семечки: ' + n, dist: n => n + ' м', best: (m, s) => 'Рекорд: ' + m + ' м · семечек: ' + s, paused: 'ПАУЗА', cont: 'Коснитесь или нажмите P', over: 'БУМ!', result: (m, s) => 'Пролетел ' + m + ' м и собрал семечек: ' + s, record: 'НОВЫЙ РЕКОРД!', again: 'Коснитесь или нажмите пробел', shield: 'Пузырь!' },
-    he: { title: 'התוכי המעופף', aria: 'התוכי המעופף. טוסו שמאלה, ימינה, למעלה ולמטה עם החצים והתחמקו מציפורים אחרות.', start: 'הקישו או לחצו על רווח', move: 'החליקו או חצים: שמאלה, ימינה, למעלה, למטה', hint: 'התחמקו מציפורים, עצים וענני סערה!', seeds: n => 'גרעינים: ' + n, dist: n => n + ' מ\'', best: (m, s) => 'שיא: ' + m + ' מ\' · גרעינים: ' + s, paused: 'מושהה', cont: 'הקישו או לחצו P כדי להמשיך', over: 'בום!', result: (m, s) => 'עפתם ' + m + ' מ\' ואספתם ' + s + ' גרעינים', record: 'שיא חדש!', again: 'הקישו או לחצו על רווח', shield: 'בועה!' },
+    en: { title: 'PARROT SKY DASH', aria: 'Parrot Sky Dash. Fly left, right, up and down with the arrow keys and dodge the other birds.', start: 'Tap or press Space to fly', move: 'Swipe or arrow keys: left, right, up, down', hint: 'Dodge the birds, trees and storm clouds!', seeds: n => 'Coins: ' + n, skins: 'Skins', back: 'Back', chosen: 'Flying now', use: 'Choose', names: { green: 'Green parrot', macaw: 'Red macaw', blue: 'Blue parrot', cockatoo: 'Cockatoo', toucan: 'Toucan', golden: 'Golden bird' }, dist: n => n + ' m', best: (m, s) => 'Best: ' + m + ' m · ' + s + ' coins', paused: 'PAUSED', cont: 'Tap or press P to continue', over: 'BONK!', result: (m, s) => 'You flew ' + m + ' m and got ' + s + ' coins', record: 'NEW RECORD!', again: 'Tap or press Space to fly again', shield: 'Bubble!' },
+    ru: { title: 'ПОПУГАЙ В ПОЛЁТЕ', aria: 'Попугай в полёте. Летайте влево, вправо, вверх и вниз стрелками и уворачивайтесь от других птиц.', start: 'Коснитесь или нажмите пробел', move: 'Свайп или стрелки: влево, вправо, вверх, вниз', hint: 'Облетай птиц, деревья и тучи!', seeds: n => 'Монетки: ' + n, skins: 'Скины', back: 'Назад', chosen: 'Выбран', use: 'Выбрать', names: { green: 'Зелёный попугай', macaw: 'Красный ара', blue: 'Синий попугай', cockatoo: 'Какаду', toucan: 'Тукан', golden: 'Золотая птица' }, dist: n => n + ' м', best: (m, s) => 'Рекорд: ' + m + ' м · монеток: ' + s, paused: 'ПАУЗА', cont: 'Коснитесь или нажмите P', over: 'БУМ!', result: (m, s) => 'Пролетел ' + m + ' м и собрал монеток: ' + s, record: 'НОВЫЙ РЕКОРД!', again: 'Коснитесь или нажмите пробел', shield: 'Пузырь!' },
+    he: { title: 'התוכי המעופף', aria: 'התוכי המעופף. טוסו שמאלה, ימינה, למעלה ולמטה עם החצים והתחמקו מציפורים אחרות.', start: 'הקישו או לחצו על רווח', move: 'החליקו או חצים: שמאלה, ימינה, למעלה, למטה', hint: 'התחמקו מציפורים, עצים וענני סערה!', seeds: n => 'מטבעות: ' + n, skins: 'דמויות', back: 'חזרה', chosen: 'נבחר', use: 'בחירה', names: { green: 'תוכי ירוק', macaw: 'מקאו אדום', blue: 'תוכי כחול', cockatoo: 'קקדו', toucan: 'טוקאן', golden: 'ציפור זהב' }, dist: n => n + ' מ\'', best: (m, s) => 'שיא: ' + m + ' מ\' · מטבעות: ' + s, paused: 'מושהה', cont: 'הקישו או לחצו P כדי להמשיך', over: 'בום!', result: (m, s) => 'עפתם ' + m + ' מ\' ואספתם ' + s + ' מטבעות', record: 'שיא חדש!', again: 'הקישו או לחצו על רווח', shield: 'בועה!' },
   };
   const X = TR[LANG];
   document.documentElement.lang = LANG; document.title = X.title; cv.setAttribute('aria-label', X.aria);
@@ -54,6 +54,18 @@
   let state = 'menu', P, things, fx, dist, seeds, speed, time, nextAt, free, wait = 0, isRecord = false, god = false;
   let best = { dist: 0, seeds: 0 };
   try { best = JSON.parse(localStorage.getItem('parrotdash-best')) || best; } catch (e) {}
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  let wallet = load('parrotdash-wallet', best.seeds || 0), owned = load('parrotdash-owned', ['green']), skin = load('parrotdash-skin', 'green'), pick = 0, side = 1, back = 'menu';
+  const save = () => { localStorage.setItem('parrotdash-wallet', JSON.stringify(wallet)); localStorage.setItem('parrotdash-owned', JSON.stringify(owned)); localStorage.setItem('parrotdash-skin', JSON.stringify(skin)); };
+  const current = () => SKINS.find(k => k.id === skin) || SKINS[0];
+  function openShop() { back = state; state = 'shop'; pick = Math.max(0, SKINS.findIndex(k => k.id === skin)); }
+  function closeShop() { state = back; wait = .3; }
+  function take(i) {
+    const k = SKINS[i];
+    if (!owned.includes(k.id)) { if (wallet < k.price) { beep(160, .15, 'square', .05, 110); return; } wallet -= k.price; owned.push(k.id); beep(600, .25, 'square', .05, 1200); }
+    else beep(520, .08, 'triangle', .05, 700);
+    skin = k.id; save();
+  }
   function reset() {
     P = { lane: 0, row: 0, x: 0, y: 0, shield: false, safe: 0 };
     things = []; fx = []; dist = 0; seeds = 0; speed = 17; time = 0; nextAt = 0; free = { lane: 0, row: 0 }; isRecord = false;
@@ -94,10 +106,19 @@
     const lane = Math.max(-1, Math.min(1, P.lane + dl)), row = Math.max(0, Math.min(1, P.row + dr));
     if (lane !== P.lane || row !== P.row) { P.lane = lane; P.row = row; beep(dr > 0 ? 700 : 520, .07, 'triangle', .05, dr > 0 ? 1000 : 640); }
   }
-  const act = () => { if ((state === 'menu' || state === 'over') && wait <= 0) start(); else if (state === 'paused') state = 'play'; };
+  const act = () => { if (state === 'shop') return; if ((state === 'menu' || state === 'over') && wait <= 0) start(); else if (state === 'paused') state = 'play'; };
   addEventListener('keydown', e => {
     const c = e.code; wake(); if (/^Arrow|^Space$/.test(c)) e.preventDefault();
     if (c === 'KeyM') { toggleMute(); return; }
+    if (state === 'shop') {
+      const n = SKINS.length, cols = SW > SH ? 3 : 2, rtl = LANG === 'he' ? -1 : 1;
+      const d = c === 'ArrowLeft' || c === 'KeyA' ? -1 : c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowUp' || c === 'KeyW' ? -cols : c === 'ArrowDown' || c === 'KeyS' ? cols : 0;
+      if (d) pick = (pick + d + n) % n;
+      else if ((c === 'Space' || c === 'Enter') && !e.repeat) take(pick);
+      else if (c === 'Escape' || c === 'KeyC') closeShop();
+      return;
+    }
+    if (c === 'KeyC' && (state === 'menu' || state === 'over')) { openShop(); return; }
     if ((c === 'KeyP' || c === 'Escape') && (state === 'play' || state === 'paused')) { state = state === 'play' ? 'paused' : 'play'; return; }
     if (state !== 'play') { if (c === 'Space' || c === 'Enter') act(); return; }
     if (e.repeat) return;
@@ -160,7 +181,7 @@
       if (t.lane !== Math.round(P.x) || t.row !== Math.round(P.y)) continue;
       t.done = true;
       const p = project(t.lane, t.row, 0);
-      if (t.type === 'seed') { seeds++; t.gone = true; burst(p.x, p.y, '#ffe14d', 4); beep(900, .06, 'square', .035, 1400); }
+      if (t.type === 'seed') { seeds++; if (!DEMO) { wallet++; save(); } t.gone = true; burst(p.x, p.y, '#ffe14d', 4); beep(900, .06, 'square', .035, 1400); }
       else if (t.type === 'bubble') { P.shield = true; t.gone = true; beep(400, .3, 'sine', .08, 1200); }
       else if (god || P.safe > 0) continue;
       else if (P.shield) { P.shield = false; P.safe = 1; t.gone = true; burst(p.x, p.y, '#bff4ff', 16); beep(300, .2, 'sine', .08, 80); }
@@ -178,68 +199,168 @@
   }
 
   // ---------- drawing ----------
-  const circle = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); };
-  const oval = (x, y, rx, ry, c, rot) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, 6.2832); ctx.fill(); };
+  const TAU = 6.2832;
+  const circle = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+  const oval = (x, y, rx, ry, c, rot) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, TAU); ctx.fill(); };
   const poly = (pts, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fill(); };
-
-  // our parrot, seen from behind
-  function hero(x, y, r, t, tilt) {
-    const w = Math.sin(t * 14) * .75;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
-    for (const s of [-1, 1]) { ctx.save(); ctx.scale(s, 1); ctx.rotate(-w * .6); poly([r * .5, -r * .3, r * 2.1, -r * .5, r * 2.3, 0, r * 1.9, r * .15, r * 1.7, r * .45, r * 1.3, r * .3, r * .5, r * .5], '#1fa34a'); poly([r * 1.5, -r * .45, r * 2.1, -r * .5, r * 2.3, 0, r * 1.9, r * .15], '#1f6fe0'); ctx.restore(); }
-    poly([-r * .45, r * .6, -r * .7, r * 1.9, -r * .2, r * 1.5, 0, r * 2.2, r * .2, r * 1.5, r * .7, r * 1.9, r * .45, r * .6], '#e8412f');
-    oval(0, r * .15, r * .78, r * .95, '#2fc457');
-    circle(0, -r * .75, r * .6, '#35d160');
-    for (const s of [-1, 1]) { oval(s * r * .48, -r * .72, r * .14, r * .17, '#fff'); circle(s * r * .52, -r * .72, r * .07, '#111'); poly([s * r * .55, -r * .6, s * r * .85, -r * .5, s * r * .52, -r * .4], '#ffb320'); }
-    poly([-r * .18, -r * 1.3, 0, -r * 1.85, r * .08, -r * 1.35, r * .3, -r * 1.65, r * .25, -r * 1.22], '#ffd23f');
+  function tone(hex, a) { // a < 0 darker, a > 0 lighter
+    const n = parseInt(hex.slice(1), 16), f = v => Math.round(a < 0 ? v * (1 + a) : v + (255 - v) * a);
+    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join('');
+  }
+  // light comes from the top right, where the sun is
+  function lit(x, y, r, col) { const g = ctx.createRadialGradient(x + r * .35, y - r * .45, r * .05, x, y, r * 1.2); g.addColorStop(0, tone(col, .4)); g.addColorStop(.5, col); g.addColorStop(1, tone(col, -.42)); return g; }
+  const ball = (x, y, rx, ry, col, rot) => oval(x, y, rx, ry, lit(x, y, Math.max(rx, ry), col), rot);
+  // one long feather from the point (x, y)
+  function feather(x, y, ang, len, w, col) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    const g = ctx.createLinearGradient(0, -w, 0, w); g.addColorStop(0, tone(col, .3)); g.addColorStop(.5, col); g.addColorStop(1, tone(col, -.35));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -w * .5); ctx.quadraticCurveTo(len * .65, -w * 1.25, len, 0); ctx.quadraticCurveTo(len * .65, w * 1.05, 0, w * .5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = tone(col, -.5); ctx.lineWidth = Math.max(.5, w * .1); ctx.beginPath(); ctx.moveTo(len * .1, 0); ctx.lineTo(len * .92, 0); ctx.stroke();
     ctx.restore();
   }
+  // a spread wing on the right side; mirror it for the left one
+  function wing(r, flap, mid, tip) {
+    ctx.save(); ctx.translate(r * .45, -r * .15); ctx.rotate(-flap * .62);
+    const bend = -flap * .25;
+    for (let i = 0; i < 6; i++) feather(r * (.95 + i * .04), r * (-.18 + i * .045), bend + i * .17 - .12, r * (1.55 - i * .09), r * .16, tip);
+    for (let i = 0; i < 5; i++) feather(r * (.15 + i * .24), r * .02, .95 - i * .14, r * (.8 + i * .06), r * .16, mid);
+    ctx.fillStyle = lit(r * .6, -r * .05, r, mid); ctx.beginPath(); ctx.moveTo(-r * .1, -r * .2); ctx.quadraticCurveTo(r * .75, -r * .62, r * 1.3, -r * .2); ctx.quadraticCurveTo(r * .8, r * .42, -r * .05, r * .45); ctx.closePath(); ctx.fill();
+    for (let i = 0; i < 4; i++) feather(r * (.12 + i * .25), -r * .16, .5 - i * .08, r * .5, r * .1, tone(mid, .12));
+    ctx.restore();
+  }
+
+  const SKINS = [
+    { id: 'green', price: 0, body: '#27a94a', head: '#2fbf55', wing: '#1f9140', tip: '#1c62d0', tail: '#d8342a', crest: '#ffd23f', beak: '#ffb320' },
+    { id: 'macaw', price: 40, body: '#d92b2b', head: '#e8362f', wing: '#f0b41e', tip: '#1f5fd0', tail: '#b81f2a', crest: '#e8362f', beak: '#f3e3c0' },
+    { id: 'blue', price: 100, body: '#1c6fd6', head: '#2a85e8', wing: '#1656b0', tip: '#0f3a86', tail: '#1656b0', crest: '#ffd23f', beak: '#2b2f3a' },
+    { id: 'cockatoo', price: 200, body: '#eef1f6', head: '#f8f9fc', wing: '#dfe4ee', tip: '#c3cad9', tail: '#e8e2c8', crest: '#ffd21f', beak: '#4a4f5e', big: true },
+    { id: 'toucan', price: 350, body: '#23262f', head: '#2c303b', wing: '#1c1f28', tip: '#12141b', tail: '#d8342a', crest: '#2c303b', beak: '#ff8a1f', long: true },
+    { id: 'golden', price: 600, body: '#f0a81a', head: '#ffc22e', wing: '#e88a12', tip: '#c9500f', tail: '#ff6a1f', crest: '#fff0a0', beak: '#fff3d0', big: true, sparkle: true },
+  ];
+
+  // our parrot, seen from behind: no eyes, the beak peeks out on the side it is turning to
+  function hero(x, y, r, t, tilt, sk, side) {
+    const w = Math.sin(t * 14) * .75;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+    for (const s of [-1, 1]) { ctx.save(); ctx.scale(s, 1); wing(r, w, sk.wing, sk.tip); ctx.restore(); }
+    for (let i = -2; i <= 2; i++) feather(i * r * .13, r * .65, Math.PI / 2 - i * .17, r * (1.7 - Math.abs(i) * .28), r * .17, i % 2 ? tone(sk.tail, .15) : sk.tail);
+    ball(0, r * .2, r * .72, r * .92, sk.body);
+    // rows of small feathers down the back
+    ctx.strokeStyle = tone(sk.body, -.28); ctx.lineWidth = Math.max(.6, r * .045);
+    for (let row = 0; row < 4; row++) for (let i = -1.5 + (row % 2) * .5; i <= 1.5 - (row % 2) * .5; i++) { ctx.beginPath(); ctx.arc(i * r * .3, r * (-.05 + row * .24), r * .15, .35, 2.8); ctx.stroke(); }
+    // the beak is drawn first, so the head hides most of it
+    const k = sk.long ? 1.55 : 1;
+    ctx.save(); ctx.scale(side, 1);
+    ctx.fillStyle = lit(r * .6, -r * .72, r * .7 * k, sk.beak); ctx.beginPath(); ctx.moveTo(r * .3, -r * 1.05); ctx.quadraticCurveTo(r * (.55 + .5 * k), -r * 1.08, r * (.5 + .55 * k), -r * (.45 + (k - 1) * .2)); ctx.quadraticCurveTo(r * (.45 + .3 * k), -r * .62, r * .34, -r * .5); ctx.closePath(); ctx.fill();
+    if (sk.long) poly([r * 1.15, -r * .72, r * 1.35, -r * .64, r * .98, -r * .6], '#1d1f27');
+    ctx.restore();
+    ball(0, -r * .78, r * .58, r * .56, sk.head);
+    const n = sk.big ? 3 : 2;
+    for (let i = 0; i <= n; i++) feather((i - n / 2) * r * .1, -r * 1.22, -Math.PI / 2 + (i - n / 2) * .36 - side * .35, r * (sk.big ? .8 : .5), r * .09, sk.crest);
+    ctx.restore();
+    if (sk.sparkle) for (let i = 0; i < 5; i++) { const a = t * 1.7 + i * 1.26, q = Math.abs(Math.sin(t * 4 + i)); star(x + Math.cos(a) * r * 2, y + Math.sin(a * 1.3) * r * 1.3, r * .22 * q, '#fff6b0'); }
+  }
+  function star(x, y, r, c) { if (r > .3) poly([x, y - r, x + r * .25, y - r * .25, x + r, y, x + r * .25, y + r * .25, x, y + r, x - r * .25, y + r * .25, x - r, y, x - r * .25, y - r * .25], c); }
+
   // another parrot, flying towards us
   function bird(x, y, r, t, col) {
     const w = Math.sin(t * 11) * .7;
     ctx.save(); ctx.translate(x, y);
-    for (const s of [-1, 1]) { ctx.save(); ctx.scale(s, 1); ctx.rotate(-w * .55); poly([r * .5, -r * .2, r * 1.9, -r * .55, r * 2, r * .05, r * 1.45, r * .2, r * 1.2, r * .45, r * .5, r * .35], col[0]); poly([r * 1.3, -r * .38, r * 1.9, -r * .55, r * 2, r * .05, r * 1.45, r * .2], col[1]); ctx.restore(); }
-    circle(0, 0, r, col[0]); oval(0, r * .4, r * .55, r * .5, col[1]);
-    poly([-r * .2, -r * .9, 0, -r * 1.45, r * .12, -r * .95, r * .4, -r * 1.25, r * .3, -r * .82], col[1]);
-    for (const s of [-1, 1]) { circle(s * r * .34, -r * .25, r * .26, '#fff'); circle(s * r * .3, -r * .22, r * .12, '#111'); }
-    poly([-r * .3, r * .02, r * .3, r * .02, r * .14, r * .38, 0, r * .58, -r * .14, r * .38], '#ffb320');
+    for (const s of [-1, 1]) { ctx.save(); ctx.scale(s, 1); wing(r * .9, w, col[0], tone(col[0], -.3)); ctx.restore(); }
+    for (let i = -1; i <= 1; i++) feather(i * r * .2, r * .6, Math.PI / 2 - i * .3, r * .9, r * .15, col[1]);
+    ball(0, r * .05, r * .85, r * .95, col[0]);
+    ball(0, r * .42, r * .52, r * .5, col[1]);
+    for (let i = -1; i <= 1; i++) feather(i * r * .13, -r * .75, -Math.PI / 2 + i * .4, r * .6, r * .1, col[1]);
+    for (const s of [-1, 1]) {
+      oval(s * r * .38, -r * .25, r * .3, r * .28, '#f4efe4');
+      circle(s * r * .34, -r * .22, r * .15, '#f0a21a'); circle(s * r * .33, -r * .21, r * .09, '#14100c'); circle(s * r * .3, -r * .26, r * .035, '#fff');
+      ctx.strokeStyle = tone(col[0], -.55); ctx.lineWidth = r * .1; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(s * r * .66, -r * .58); ctx.lineTo(s * r * .14, -r * .42); ctx.stroke();
+    }
+    ctx.fillStyle = lit(0, r * .1, r * .5, '#e89a18'); ctx.beginPath(); ctx.moveTo(-r * .28, -r * .04); ctx.quadraticCurveTo(0, -r * .24, r * .28, -r * .04); ctx.quadraticCurveTo(r * .2, r * .45, 0, r * .62); ctx.quadraticCurveTo(-r * .2, r * .45, -r * .28, -r * .04); ctx.fill();
+    for (const s of [-1, 1]) circle(s * r * .1, r * .02, r * .035, '#6b3d05');
     ctx.restore();
+  }
+  function coin(x, y, r, spin) {
+    const q = .25 + Math.abs(Math.cos(spin)) * .75;
+    oval(x, y, r * q, r, '#a86a06'); oval(x + r * .06 * q, y - r * .04, r * .9 * q, r * .92, lit(x, y, r, '#ffc61f'));
+    ctx.strokeStyle = '#fff0a8'; ctx.lineWidth = Math.max(.6, r * .1); ctx.beginPath(); ctx.ellipse(x, y, r * .62 * q, r * .64, 0, 0, TAU); ctx.stroke();
+    star(x, y, r * .42 * q, '#fff6c8');
+  }
+  // a palm leaf: a curved rib with many thin leaflets
+  function frond(x, y, ang, len, col) {
+    const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len * .7 + len * .3, mx = x + Math.cos(ang) * len * .6, my = y + Math.sin(ang) * len * .75 - len * .18;
+    ctx.strokeStyle = col; ctx.lineCap = 'round';
+    for (let i = 1; i < 12; i++) {
+      const k = i / 12, px = (1 - k) * (1 - k) * x + 2 * k * (1 - k) * mx + k * k * ex, py = (1 - k) * (1 - k) * y + 2 * k * (1 - k) * my + k * k * ey, l = len * .34 * Math.sin(k * 2.7 + .2);
+      ctx.lineWidth = Math.max(.6, len * .055); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(ang + 1) * l, py + Math.abs(Math.sin(ang + 1)) * l); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(ang - 1) * l, py + Math.abs(Math.sin(ang - 1)) * l * .6 + l * .35); ctx.stroke();
+    }
+    ctx.strokeStyle = tone(col, .35); ctx.lineWidth = Math.max(.6, len * .04); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
+  }
+  function palm(x, y, ground, r) {
+    const cx = x + r * .55, cy = (ground + y) / 2;
+    for (let i = 0; i <= 10; i++) {
+      const k = i / 10, px = (1 - k) * (1 - k) * x + 2 * k * (1 - k) * cx + k * k * x, py = (1 - k) * (1 - k) * ground + 2 * k * (1 - k) * cy + k * k * y, w = r * (.36 - k * .13);
+      const g = ctx.createLinearGradient(px - w, 0, px + w, 0); g.addColorStop(0, '#5a3a1c'); g.addColorStop(.65, '#b98a4e'); g.addColorStop(1, '#7a5228');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, py, w, Math.abs(ground - y) / 17 + w * .2, 0, 0, TAU); ctx.fill();
+    }
+    for (const a of [-2.95, -2.35, -1.75, -1.3, -.8, -.2, .25, 2.85]) frond(x, y, a, r * 1.75, a < -1.5 || a > 2 ? '#1d8438' : '#2ca648');
+    for (const [dx, dy] of [[-.22, .16], [.24, .2], [.02, .34]]) ball(x + dx * r, y + dy * r, r * .22, r * .24, '#7a4a22');
+  }
+  // a soft round puff of cloud
+  function puff(x, y, r, inner, outer) { const g = ctx.createRadialGradient(x + r * .25, y - r * .35, r * .1, x, y, r); g.addColorStop(0, inner); g.addColorStop(.75, outer); g.addColorStop(1, outer.replace(/[\d.]+\)$/, '0)')); circle(x, y, r, g); }
+  function storm(x, y, r, t) {
+    const flash = Math.sin(time * 9 + t) > .15;
+    if (flash) puff(x, y + r * .6, r * 1.9, 'rgba(255,240,150,.55)', 'rgba(255,230,120,.2)');
+    for (const [dx, dy, k] of [[-.95, .2, .8], [.95, .2, .82], [-.45, -.25, 1], [.45, -.3, 1.05], [0, .2, 1.1]]) puff(x + dx * r, y + dy * r, k * r * 1.08, 'rgba(146,156,190,1)', 'rgba(62,70,100,.96)');
+    if (flash) { ctx.strokeStyle = '#fff6a8'; ctx.lineJoin = 'miter'; ctx.lineWidth = Math.max(1.5, r * .16); ctx.beginPath(); ctx.moveTo(x + r * .1, y + r * .5); ctx.lineTo(x - r * .35, y + r * 1.15); ctx.lineTo(x + r * .1, y + r * 1.1); ctx.lineTo(x - r * .2, y + r * 1.85); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(150,200,255,.7)'; ctx.lineWidth = Math.max(1, r * .06); ctx.beginPath();
+    for (let i = 0; i < 6; i++) { const rx = x + (i - 2.5) * r * .38, ry = y + r * .75 + ((time * 3 + i * .37) % 1) * r; ctx.moveTo(rx, ry); ctx.lineTo(rx - r * .08, ry + r * .28); }
+    ctx.stroke();
   }
   function thing(t) {
     const p = project(t.lane, t.row, t.z), r = size() * p.s;
     ctx.globalAlpha = Math.min(1, Math.max(0, (80 - t.z) / 15)) * (t.z < -1 ? Math.max(0, 1 + (t.z + 1) / 3) : 1);
     if (t.type === 'bird') bird(p.x, p.y + Math.sin(time * 4 + t.t) * r * .12, r, time + t.t, t.col);
-    else if (t.type === 'seed') { const q = Math.abs(Math.cos(time * 5 + t.z)); oval(p.x, p.y, r * .42 * (.35 + q * .65), r * .5, '#ffd23f'); oval(p.x, p.y, r * .18 * (.35 + q * .65), r * .3, '#fff3a6'); }
-    else if (t.type === 'bubble') { circle(p.x, p.y, r * .85, 'rgba(160,240,255,.5)'); ctx.lineWidth = Math.max(1, r * .1); ctx.strokeStyle = '#fff'; ctx.stroke(); circle(p.x - r * .3, p.y - r * .3, r * .2, '#fff'); }
-    else if (t.type === 'tree') { // a tall palm: fills the low row
-      const ground = HY + (LOW + size() * 3) * p.s;
-      ctx.strokeStyle = '#9a6a35'; ctx.lineWidth = r * .55; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x, ground); ctx.quadraticCurveTo(p.x + r * .5, (ground + p.y) / 2, p.x, p.y); ctx.stroke();
-      for (const a of [-2.9, -2.2, -1.57, -.95, -.25, .35, 2.8]) oval(p.x + Math.cos(a) * r * .95, p.y + Math.sin(a) * r * .65, r * 1.05, r * .34, a % 2 < -.5 ? '#1f9140' : '#2bb14f', a);
-      circle(p.x - r * .2, p.y + r * .15, r * .24, '#7a4a22'); circle(p.x + r * .25, p.y + r * .2, r * .24, '#7a4a22');
-    } else { // storm cloud: fills the high row
-      for (const [dx, dy, k] of [[-.8, .15, .7], [0, -.2, 1], [.8, .15, .72], [0, .3, .8]]) circle(p.x + dx * r, p.y + dy * r, k * r, '#5b6485');
-      if (Math.sin(time * 9 + t.z) > -.2) poly([p.x, p.y + r * .5, p.x - r * .4, p.y + r * 1.25, p.x - r * .02, p.y + r * 1.15, p.x - r * .18, p.y + r * 1.8, p.x + r * .42, p.y + r * .95, p.x + r * .05, p.y + r * 1.02, p.x + r * .3, p.y + r * .5], '#ffe14d');
-      for (const s of [-1, 1]) { circle(p.x + s * r * .3, p.y, r * .17, '#fff'); circle(p.x + s * r * .26, p.y + r * .03, r * .08, '#111'); }
-    }
+    else if (t.type === 'seed') coin(p.x, p.y, r * .48, time * 5 + t.z);
+    else if (t.type === 'bubble') { const g = ctx.createRadialGradient(p.x, p.y, r * .3, p.x, p.y, r * .9); g.addColorStop(0, 'rgba(200,245,255,.1)'); g.addColorStop(1, 'rgba(150,230,255,.75)'); circle(p.x, p.y, r * .9, g); ctx.lineWidth = Math.max(1, r * .07); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke(); oval(p.x + r * .32, p.y - r * .4, r * .24, r * .13, '#fff', .7); }
+    else if (t.type === 'tree') palm(p.x, p.y, HY + (LOW + size() * 3) * p.s, r);
+    else storm(p.x, p.y, r, t.z);
     ctx.globalAlpha = 1;
   }
+  function island(x, y, w) {
+    oval(x, y + w * .04, w * 1.25, w * .27, 'rgba(120,230,225,.45)');
+    ball(x, y, w, w * .24, '#e8c97a');
+    for (const [dx, k] of [[-.35, .7], [.3, .85], [0, 1]]) ball(x + dx * w, y - w * .16 * k, w * .34 * k, w * .24 * k, '#2f8f48');
+    if (w > 14) { ctx.strokeStyle = '#8a5e30'; ctx.lineCap = 'round'; ctx.lineWidth = w * .07; ctx.beginPath(); ctx.moveTo(x + w * .45, y - w * .05); ctx.quadraticCurveTo(x + w * .62, y - w * .4, x + w * .55, y - w * .72); ctx.stroke(); for (const a of [-2.8, -1.9, -1.1, -.3]) frond(x + w * .55, y - w * .72, a, w * .42, '#1f8a3c'); }
+  }
+  // far mountains with haze
+  function ridge(base, high, col, seed) {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, base);
+    for (let i = 0; i <= 24; i++) { const x = SW * i / 24; ctx.lineTo(x, base - high * U * Math.max(0, .5 + .34 * Math.sin(i * .9 + seed) + .22 * Math.sin(i * 2.3 + seed * 3))); }
+    ctx.lineTo(SW, base); ctx.fill();
+  }
   function world() {
-    let g = ctx.createLinearGradient(0, 0, 0, HY); g.addColorStop(0, '#3f9bea'); g.addColorStop(1, '#bfe9ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, HY);
-    circle(SW * .82, HY * .45, 24 * U, '#fff2a8');
-    for (let i = 0; i < 5; i++) { const x = ((i * 271 + time * (5 + i)) % (SW + 200)) - 100, y = HY * (.2 + (i * 37 % 50) / 100); for (const [dx, dy, r] of [[0, 0, 18], [20, -8, 22], [42, 0, 17]]) circle(x + dx * U, y + dy * U, r * U, 'rgba(255,255,255,.8)'); }
-    for (let i = -1; i < 6; i++) oval(SW * (i / 4.6), HY + 4, SW * .17, (22 + (i * 53 % 23)) * U, i % 2 ? '#5cbf7a' : '#4aab6d');
-    g = ctx.createLinearGradient(0, HY, 0, SH); g.addColorStop(0, '#7ed0e8'); g.addColorStop(1, '#1f86bd'); ctx.fillStyle = g; ctx.fillRect(0, HY, SW, SH - HY);
+    let g = ctx.createLinearGradient(0, 0, 0, HY); g.addColorStop(0, '#1e6fd0'); g.addColorStop(.62, '#72c2f2'); g.addColorStop(1, '#ffe7c4'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, HY);
+    const sx = SW * .8, sy = HY * .48;
+    puff(sx, sy, 90 * U, 'rgba(255,246,200,.9)', 'rgba(255,225,150,.16)'); circle(sx, sy, 19 * U, '#fffdf0');
+    for (let i = 0; i < 5; i++) { const x = ((i * 271 + time * (5 + i)) % (SW + 200)) - 100, y = HY * (.16 + (i * 37 % 55) / 100), k = U * (.7 + (i % 3) * .2); for (const [dx, dy, r] of [[0, 2, 20], [22, -9, 25], [47, 0, 20], [23, 5, 23]]) puff(x + dx * k, y + dy * k, r * k, 'rgba(255,255,255,.95)', 'rgba(222,236,252,.75)'); }
+    ridge(HY + 2, 62, '#8fb8d8', 1.3); ridge(HY + 3, 40, '#5f97a8', 4.2); ridge(HY + 4, 20, '#3f8168', 2.6);
+    g = ctx.createLinearGradient(0, HY, 0, SH); g.addColorStop(0, '#9fd8e6'); g.addColorStop(.12, '#3fb0cf'); g.addColorStop(.55, '#1683b4'); g.addColorStop(1, '#0a4f86'); ctx.fillStyle = g; ctx.fillRect(0, HY + 3, SW, SH - HY);
+    // the sun's path on the water
+    ctx.fillStyle = 'rgba(255,240,190,.55)';
+    for (let i = 0; i < 26; i++) { const k = i / 26, y = HY + 6 + k * k * (SH - HY), wd = (8 + 60 * k) * U * (.4 + .6 * Math.abs(Math.sin(time * 2.3 + i * 1.7))); ctx.fillRect(sx - wd / 2 + Math.sin(i * 5.1 + time) * 14 * k * U, y, wd, 1 + k * 2.5); }
     // waves and islands rushing towards us
     const off = (dist * 1.25) % 6;
-    ctx.strokeStyle = 'rgba(255,255,255,.35)';
     for (let z = 60 - off; z > -5; z -= 6) {
       const s = CAM / (CAM + z), y = HY + (LOW + size() * 3) * s;
-      ctx.lineWidth = Math.max(1, 3 * s);
-      for (let k = -5; k <= 5; k += 2) { const x = CX + k * LX * .8 * s; ctx.beginPath(); ctx.moveTo(x - LX * .25 * s, y); ctx.quadraticCurveTo(x, y - LX * .1 * s, x + LX * .25 * s, y); ctx.stroke(); }
+      for (const [dy, col] of [[0, 'rgba(225,250,255,.5)'], [3, 'rgba(0,50,100,.28)']]) {
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, 3 * s);
+        for (let k = -5; k <= 5; k += 2) { const x = CX + k * LX * .8 * s + Math.sin(z + k) * LX * .15 * s; ctx.beginPath(); ctx.moveTo(x - LX * .28 * s, y + dy * s); ctx.quadraticCurveTo(x, y + (dy - LX * .1) * s, x + LX * .28 * s, y + dy * s); ctx.stroke(); }
+      }
     }
     for (let i = 0; i < 6; i++) {
-      const z = 70 - ((dist * 1.25 + i * 13) % 76), s = CAM / (CAM + z), side = i % 2 ? 1 : -1, x = CX + side * (LX * 2.5) * s, y = HY + (LOW + size() * 3) * s;
-      oval(x, y, LX * .7 * s, LX * .18 * s, '#f2d58a'); oval(x, y - LX * .1 * s, LX * .45 * s, LX * .14 * s, '#3fae5c');
+      const z = 70 - ((dist * 1.25 + i * 13) % 76), s = CAM / (CAM + z), side = i % 2 ? 1 : -1;
+      island(CX + side * (LX * 2.6) * s, HY + (LOW + size() * 3) * s, LX * .75 * s);
     }
   }
   function text(s, x, y, sz, color, maxW, align) {
@@ -250,10 +371,36 @@
     ctx.strokeText(s, x, y); ctx.fillStyle = color || '#fff'; ctx.fillText(s, x, y);
   }
   const box = (x, y, w, h, r, fill) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); };
+  function button(label, y, col, go) {
+    const w = Math.min(SW - 40, 210 * U), h = 40 * U, x = (SW - w) / 2;
+    box(x, y - h / 2 + 3, w, h, 12 * U, 'rgba(0,0,0,.35)'); box(x, y - h / 2, w, h, 12 * U, col);
+    text(label, SW / 2, y, 18 * U, '#fff', w - 20); buttons.push({ x, y: y - h / 2, w, h, go });
+  }
+  function wallet_(y) { const s = String(wallet); ctx.font = '900 ' + Math.round(20 * U) + 'px system-ui'; const w = ctx.measureText(s).width; coin(SW / 2 - w / 2 - 8 * U, y, 11 * U, 0); text(s, SW / 2 + 12 * U, y, 20 * U, '#ffe14d'); }
+
+  function shop() {
+    ctx.fillStyle = 'rgba(8,30,60,.82)'; ctx.fillRect(0, 0, SW, SH);
+    const cols = SW > SH ? 3 : 2, rows = Math.ceil(SKINS.length / cols), top = 82 * U, bottom = SH - 64 * U, gap = 8;
+    const cw = Math.min(190 * U, (SW - gap * (cols + 1)) / cols), ch = Math.min(170 * U, (bottom - top - gap * rows) / rows), x0 = (SW - cols * cw - (cols - 1) * gap) / 2;
+    text(X.skins, SW / 2, 26 * U, 26 * U, '#ffe14d'); wallet_(58 * U);
+    SKINS.forEach((sk, i) => {
+      const x = x0 + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap), have = owned.includes(sk.id), on = skin === sk.id;
+      box(x, y, cw, ch, 14 * U, on ? 'rgba(80,200,120,.45)' : 'rgba(255,255,255,.14)');
+      if (i === pick) { ctx.lineWidth = 3; ctx.strokeStyle = '#ffe14d'; ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 14 * U); ctx.stroke(); }
+      const r = Math.min(ch * .14, cw * .13);
+      hero(x + cw / 2, y + ch * .4, r, performance.now() / 1500 + i, 0, sk, 1);
+      text(X.names[sk.id], x + cw / 2, y + ch - 34 * U, 13 * U, '#fff', cw - 10);
+      if (on) text(X.chosen, x + cw / 2, y + ch - 14 * U, 13 * U, '#9dffb5', cw - 10);
+      else if (have) text(X.use, x + cw / 2, y + ch - 14 * U, 13 * U, '#bff4ff', cw - 10);
+      else { coin(x + cw / 2 - 22 * U, y + ch - 14 * U, 7 * U, 0); text(String(sk.price), x + cw / 2 + 6 * U, y + ch - 14 * U, 14 * U, wallet >= sk.price ? '#ffe14d' : '#9aa9c2'); }
+      buttons.push({ x, y, w: cw, h: ch, go: () => { pick = i; take(i); } });
+    });
+    button(X.back, SH - 34 * U, '#2f7fe8', closeShop);
+  }
 
   function hud() {
     text(X.dist(Math.floor(dist)), SW / 2, 22 * U, 24 * U);
-    text(X.seeds(seeds), 12, 56 * U, 15 * U, '#ffe14d', 150 * U, 'left');
+    coin(20, 56 * U, 9 * U, 0); text(String(seeds), 34, 56 * U, 17 * U, '#ffe14d', 120 * U, 'left');
     if (P.shield) text(X.shield, 12, 80 * U, 14 * U, '#bff4ff', 150 * U, 'left');
     const s = 34 * U, bx = SW - s - 10, by = 40 * U;
     box(bx, by, s, s, 9 * U, 'rgba(8,30,60,.55)'); ctx.fillStyle = '#fff'; ctx.fillRect(bx + s * .3, by + s * .26, s * .13, s * .48); ctx.fillRect(bx + s * .57, by + s * .26, s * .13, s * .48);
@@ -271,40 +418,46 @@
     world();
     const list = [...things].sort((a, b) => b.z - a.z);
     for (const t of list) if (t.z >= 0) thing(t);
-    const p = project(P.x, P.y, 0), r = size();
-    oval(p.x, HY + LOW + r * 3, r * (1.3 - P.y * .5), r * .3, 'rgba(0,40,70,.28)');
-    if (state !== 'over' && state !== 'menu') {
-      if (!(P.safe > 0 && Math.floor(P.safe * 12) % 2)) hero(p.x, p.y + Math.sin(time * 6) * r * .08, r, performance.now() / 1000, (P.lane - P.x) * .35);
+    const p = project(P.x, P.y, 0), r = size(), sk = current();
+    oval(p.x, HY + LOW + r * 3, r * (1.3 - P.y * .5), r * .3, 'rgba(0,30,60,.3)');
+    if (state === 'play' || state === 'paused') {
+      if (Math.abs(P.lane - P.x) > .15) side = P.lane > P.x ? 1 : -1;
+      if (!(P.safe > 0 && Math.floor(P.safe * 12) % 2)) hero(p.x, p.y + Math.sin(time * 6) * r * .08, r, performance.now() / 1000, (P.lane - P.x) * .35, sk, side);
       if (P.shield) { circle(p.x, p.y, r * 2.2, 'rgba(160,240,255,.28)'); ctx.lineWidth = 3; ctx.strokeStyle = '#e6fbff'; ctx.stroke(); }
     }
     for (const t of list) if (t.z < 0) thing(t);
     for (const f of fx) { ctx.globalAlpha = Math.min(1, f.t * 3); circle(f.x, f.y, f.s, f.col); ctx.globalAlpha = 1; }
     if (DEMO) return;
-    if (state !== 'menu') hud();
+    if (state !== 'menu' && state !== 'shop') hud();
     const mid = SH / 2;
-    if (state === 'menu') {
-      ctx.fillStyle = 'rgba(8,30,60,.5)'; ctx.fillRect(0, 0, SW, SH);
-      text(X.title, SW / 2, mid - 130 * U, 34 * U, '#ffe14d');
-      hero(SW / 2, mid - 45 * U, 27 * U, performance.now() / 1400, 0);
-      text(X.start, SW / 2, mid + 58 * U, 20 * U);
-      text(X.move, SW / 2, mid + 94 * U, 14 * U, '#bff4ff');
-      text(X.hint, SW / 2, mid + 118 * U, 14 * U, '#bff4ff');
-      if (best.dist > 0) text(X.best(best.dist, best.seeds), SW / 2, mid + 154 * U, 15 * U, '#ffe14d');
+    if (state === 'shop') shop();
+    else if (state === 'menu') {
+      ctx.fillStyle = 'rgba(8,30,60,.42)'; ctx.fillRect(0, 0, SW, SH);
+      text(X.title, SW / 2, mid - 150 * U, 34 * U, '#ffe14d');
+      hero(SW / 2, mid - 66 * U, 27 * U, performance.now() / 1400, 0, sk, 1);
+      text(X.start, SW / 2, mid + 36 * U, 20 * U);
+      text(X.move, SW / 2, mid + 70 * U, 14 * U, '#bff4ff');
+      text(X.hint, SW / 2, mid + 94 * U, 14 * U, '#bff4ff');
+      wallet_(mid + 128 * U);
+      button(X.skins, mid + 170 * U, '#e8702f', openShop);
+      if (best.dist > 0) text(X.best(best.dist, best.seeds), SW / 2, mid + 212 * U, 14 * U, '#ffe14d');
     } else if (state === 'paused') {
       ctx.fillStyle = 'rgba(8,30,60,.6)'; ctx.fillRect(0, 0, SW, SH);
       text(X.paused, SW / 2, mid - 24 * U, 36 * U, '#ffe14d'); text(X.cont, SW / 2, mid + 24 * U, 17 * U);
     } else if (state === 'over') {
       ctx.fillStyle = 'rgba(8,30,60,.66)'; ctx.fillRect(0, 0, SW, SH);
-      text(X.over, SW / 2, mid - 80 * U, 46 * U, '#ff8a5c');
-      text(X.result(Math.floor(dist), seeds), SW / 2, mid - 24 * U, 18 * U);
-      if (isRecord) text(X.record, SW / 2, mid + 12 * U, 24 * U, '#ffe14d'); else text(X.best(best.dist, best.seeds), SW / 2, mid + 12 * U, 15 * U, '#ffe14d');
-      if (wait <= 0) text(X.again, SW / 2, mid + 62 * U, 18 * U, '#bff4ff');
+      text(X.over, SW / 2, mid - 110 * U, 46 * U, '#ff8a5c');
+      text(X.result(Math.floor(dist), seeds), SW / 2, mid - 56 * U, 18 * U);
+      if (isRecord) text(X.record, SW / 2, mid - 20 * U, 24 * U, '#ffe14d'); else text(X.best(best.dist, best.seeds), SW / 2, mid - 20 * U, 15 * U, '#ffe14d');
+      wallet_(mid + 18 * U);
+      button(X.skins, mid + 62 * U, '#e8702f', openShop);
+      if (wait <= 0) text(X.again, SW / 2, mid + 112 * U, 18 * U, '#bff4ff');
     }
   }
 
   reset();
   // testing hook: run the game without the screen
-  window.__pd = { step: (s, auto, dt = 1 / 60) => { for (let i = 0; i < s / dt; i++) { if (auto && state === 'play') autopilot(); update(dt); } draw(); return { state, time, dist: dist | 0, seeds, things: things.length }; }, start, go, god: v => god = v };
+  window.__pd = { step: (s, auto, dt = 1 / 60) => { for (let i = 0; i < s / dt; i++) { if (auto && state === 'play') autopilot(); update(dt); } draw(); return { state, time, dist: dist | 0, seeds, things: things.length }; }, start, go, god: v => god = v, shop: openShop, buy: take, give: n => wallet += n, info: () => ({ wallet, owned: [...owned], skin }) };
 
   let last = performance.now();
   (function loop(now) { const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; update(dt); draw(); requestAnimationFrame(loop); })(last);
