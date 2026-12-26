@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Parrot Sky Dash</title>
+<style>
+  html,body{margin:0;height:100%;background:#58b9f5;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+  canvas{display:block;width:100%;height:100%;outline:none}
+</style></head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<script>
+(() => {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const DEMO = /[?&]demo=1/.test(location.search);
+  // Language: the site passes ?lang=ru or ?lang=he (English is the default).
+  const LANG = (/[?&]lang=(ru|he)/.exec(location.search) || [])[1] || 'en';
+  const TR = {
+    en: { title: 'PARROT SKY DASH', aria: 'Parrot Sky Dash. Fly left, right, up and down with the arrow keys and dodge the other birds.', start: 'Tap or press Space to fly', move: 'Swipe or arrow keys: left, right, up, down', hint: 'Dodge the birds, trees and storm clouds!', seeds: n => 'Seeds: ' + n, dist: n => n + ' m', best: (m, s) => 'Best: ' + m + ' m · ' + s + ' seeds', paused: 'PAUSED', cont: 'Tap or press P to continue', over: 'BONK!', result: (m, s) => 'You flew ' + m + ' m and got ' + s + ' seeds', record: 'NEW RECORD!', again: 'Tap or press Space to fly again', shield: 'Bubble!' },
+    ru: { title: 'ПОПУГАЙ В ПОЛЁТЕ', aria: 'Попугай в полёте. Летайте влево, вправо, вверх и вниз стрелками и уворачивайтесь от других птиц.', start: 'Коснитесь или нажмите пробел', move: 'Свайп или стрелки: влево, вправо, вверх, вниз', hint: 'Облетай птиц, деревья и тучи!', seeds: n => 'Семечки: ' + n, dist: n => n + ' м', best: (m, s) => 'Рекорд: ' + m + ' м · семечек: ' + s, paused: 'ПАУЗА', cont: 'Коснитесь или нажмите P', over: 'БУМ!', result: (m, s) => 'Пролетел ' + m + ' м и собрал семечек: ' + s, record: 'НОВЫЙ РЕКОРД!', again: 'Коснитесь или нажмите пробел', shield: 'Пузырь!' },
+    he: { title: 'התוכי המעופף', aria: 'התוכי המעופף. טוסו שמאלה, ימינה, למעלה ולמטה עם החצים והתחמקו מציפורים אחרות.', start: 'הקישו או לחצו על רווח', move: 'החליקו או חצים: שמאלה, ימינה, למעלה, למטה', hint: 'התחמקו מציפורים, עצים וענני סערה!', seeds: n => 'גרעינים: ' + n, dist: n => n + ' מ\'', best: (m, s) => 'שיא: ' + m + ' מ\' · גרעינים: ' + s, paused: 'מושהה', cont: 'הקישו או לחצו P כדי להמשיך', over: 'בום!', result: (m, s) => 'עפתם ' + m + ' מ\' ואספתם ' + s + ' גרעינים', record: 'שיא חדש!', again: 'הקישו או לחצו על רווח', shield: 'בועה!' },
+  };
+  const X = TR[LANG];
+  document.documentElement.lang = LANG; document.title = X.title; cv.setAttribute('aria-label', X.aria);
+  if (LANG === 'he') cv.dir = 'rtl';
+
+  // ---------- screen and 3D ----------
+  let SW = 0, SH = 0, DPR = 1, U = 1, CX = 0, HY = 0, LX = 0, LOW = 0, HIGH = 0;
+  function fit() {
+    SW = Math.max(1, innerWidth); SH = Math.max(1, innerHeight); DPR = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(SW * DPR); cv.height = Math.round(SH * DPR);
+    U = Math.max(.6, Math.min(1.5, Math.min(SW / 400, SH / 400)));
+    CX = SW / 2; HY = SH * .36;                  // horizon
+    LX = Math.min(SW * .27, SH * .25);           // distance between lanes, at the parrot
+    LOW = SH * .43; HIGH = SH * .17;             // height rows, below the horizon
+  }
+  addEventListener('resize', fit); fit();
+  // lane -1..1, row 0 (low) or 1 (high), z = distance ahead (0 = at the parrot)
+  const CAM = 9;
+  function project(lane, row, z) { const s = CAM / (CAM + z); return { x: CX + lane * LX * s, y: HY + (LOW + (HIGH - LOW) * row) * s, s }; }
+  const size = () => LX * .32;
+
+  // ---------- sound ----------
+  let ac = null, muted = localStorage.getItem('parrotdash-mute') === '1';
+  function beep(f, d, type, vol, slide) {
+    if (muted || DEMO || !ac) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+    g.gain.setValueAtTime(vol || .05, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
+  }
+  const wake = () => { if (!ac && !DEMO) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); };
+
+  // ---------- state ----------
+  let state = 'menu', P, things, fx, dist, seeds, speed, time, nextAt, free, wait = 0, isRecord = false, god = false;
+  let best = { dist: 0, seeds: 0 };
+  try { best = JSON.parse(localStorage.getItem('parrotdash-best')) || best; } catch (e) {}
+  function reset() {
+    P = { lane: 0, row: 0, x: 0, y: 0, shield: false, safe: 0 };
+    things = []; fx = []; dist = 0; seeds = 0; speed = 17; time = 0; nextAt = 0; free = { lane: 0, row: 0 }; isRecord = false;
+    for (let z = 45; z < 90; z += 16) wave(z);
+  }
+  function start() { reset(); state = 'play'; beep(500, .2, 'square', .05, 1000); }
+
+  // ---------- the course ----------
+  const COLORS = [['#e8412f', '#ffcc2f'], ['#2f7fe8', '#7fe0ff'], ['#9b4fe0', '#ff9ad5'], ['#ff8a1f', '#ffe14d']];
+  const rnd = n => Math.random() * n | 0;
+  // One wave of obstacles. There is always a free cell one step (at most) from the last free cell.
+  function wave(z) {
+    const next = { lane: free.lane, row: free.row };
+    if (Math.random() < .7) { if (Math.random() < .65) next.lane = Math.max(-1, Math.min(1, next.lane + (rnd(2) ? 1 : -1))); else next.row = 1 - next.row; }
+    const cells = [];
+    for (const lane of [-1, 0, 1]) for (const row of [0, 1]) if (lane !== next.lane || row !== next.row) cells.push({ lane, row });
+    for (let i = cells.length - 1; i > 0; i--) { const j = rnd(i + 1); [cells[i], cells[j]] = [cells[j], cells[i]]; }
+    let count = Math.min(5, 1 + rnd(2) + Math.floor(time / 25));
+    const used = [];
+    for (const c of cells) {
+      if (count <= 0) break;
+      if (used.some(u => u.lane === c.lane && u.row === c.row)) continue;
+      const r = Math.random();
+      if (r < .25 && c.row === 0) things.push({ type: 'tree', lane: c.lane, row: 0, z });
+      else if (r < .4 && c.row === 1) things.push({ type: 'storm', lane: c.lane, row: 1, z });
+      else things.push({ type: 'bird', lane: c.lane, row: c.row, z, col: COLORS[rnd(COLORS.length)], t: Math.random() * 6 });
+      used.push(c); count--;
+    }
+    // a trail of seeds shows the safe way
+    for (let i = 0; i < 3; i++) things.push({ type: 'seed', lane: next.lane, row: next.row, z: z - 4 + i * 2.2 });
+    if (Math.random() < .05) things.push({ type: 'bubble', lane: next.lane, row: next.row, z: z + 5 });
+    free = next;
+  }
+
+  // ---------- input ----------
+  function go(dl, dr) {
+    if (state !== 'play') return;
+    const lane = Math.max(-1, Math.min(1, P.lane + dl)), row = Math.max(0, Math.min(1, P.row + dr));
+    if (lane !== P.lane || row !== P.row) { P.lane = lane; P.row = row; beep(dr > 0 ? 700 : 520, .07, 'triangle', .05, dr > 0 ? 1000 : 640); }
+  }
+  const act = () => { if ((state === 'menu' || state === 'over') && wait <= 0) start(); else if (state === 'paused') state = 'play'; };
+  addEventListener('keydown', e => {
+    const c = e.code; wake(); if (/^Arrow|^Space$/.test(c)) e.preventDefault();
+    if (c === 'KeyM') { toggleMute(); return; }
+    if ((c === 'KeyP' || c === 'Escape') && (state === 'play' || state === 'paused')) { state = state === 'play' ? 'paused' : 'play'; return; }
+    if (state !== 'play') { if (c === 'Space' || c === 'Enter') act(); return; }
+    if (e.repeat) return;
+    if (c === 'ArrowLeft' || c === 'KeyA') go(-1, 0);
+    else if (c === 'ArrowRight' || c === 'KeyD') go(1, 0);
+    else if (c === 'ArrowUp' || c === 'KeyW' || c === 'Space') go(0, 1);
+    else if (c === 'ArrowDown' || c === 'KeyS') go(0, -1);
+  });
+  addEventListener('blur', () => { if (state === 'play' && !DEMO) state = 'paused'; });
+  function toggleMute() { muted = !muted; localStorage.setItem('parrotdash-mute', muted ? '1' : '0'); }
+  let buttons = [], touch = null;
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', e => {
+    cv.focus(); wake(); const p = pos(e);
+    const b = buttons.find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+    if (b) { b.go(); return; }
+    if (state !== 'play') { act(); return; }
+    touch = { id: e.pointerId, x: p.x, y: p.y, used: false }; try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!touch || e.pointerId !== touch.id) return;
+    const p = pos(e), dx = p.x - touch.x, dy = p.y - touch.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) go(dx > 0 ? 1 : -1, 0); else go(0, dy < 0 ? 1 : -1);
+    touch.x = p.x; touch.y = p.y; touch.used = true;
+  });
+  cv.addEventListener('pointerup', e => {
+    // a plain tap on the left or right side also steers
+    if (touch && e.pointerId === touch.id && !touch.used) { const p = pos(e); if (p.x < SW * .33) go(-1, 0); else if (p.x > SW * .67) go(1, 0); else go(0, P.row ? -1 : 1); }
+    touch = null;
+  });
+  cv.addEventListener('pointercancel', () => touch = null);
+
+  function autopilot() {
+    const near = things.filter(t => t.z > .5 && t.z < 11 && t.type !== 'seed' && t.type !== 'bubble');
+    const bad = (l, r) => near.some(t => t.lane === l && t.row === r);
+    if (!bad(P.lane, P.row)) return;
+    const opts = [[P.lane - 1, P.row], [P.lane + 1, P.row], [P.lane, 1 - P.row], [P.lane - 1, 1 - P.row], [P.lane + 1, 1 - P.row]].filter(([l, r]) => l >= -1 && l <= 1 && !bad(l, r));
+    if (opts.length) { P.lane = opts[0][0]; P.row = opts[0][1]; }
+  }
+
+  // ---------- update ----------
+  function update(dt) {
+    wait = Math.max(0, wait - dt);
+    if (DEMO) { if (state !== 'play' && wait <= 0) start(); else if (state === 'play') autopilot(); }
+    if (state === 'paused') return;
+    const k = 1 - Math.pow(.00002, dt); P.x += (P.lane - P.x) * k; P.y += (P.row - P.y) * k;
+    for (const f of fx) { f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 300 * dt; }
+    fx = fx.filter(f => f.t > 0);
+    if (state !== 'play') return;
+    time += dt; P.safe = Math.max(0, P.safe - dt);
+    speed = Math.min(40, 17 + time * .22);
+    const step = speed * dt; dist += step * .8;
+    for (const t of things) t.z -= t.type === 'bird' ? step * 1.0 : step;
+    nextAt -= step;
+    const far = things.reduce((m, t) => Math.max(m, t.z), 0);
+    if (far < 74) wave(far + Math.max(15, speed * .72));
+    for (const t of things) {
+      if (t.done || t.z > .8 || t.z + step < -.8) continue;   // fast frames cannot jump over a bird
+      if (t.lane !== Math.round(P.x) || t.row !== Math.round(P.y)) continue;
+      t.done = true;
+      const p = project(t.lane, t.row, 0);
+      if (t.type === 'seed') { seeds++; t.gone = true; burst(p.x, p.y, '#ffe14d', 4); beep(900, .06, 'square', .035, 1400); }
+      else if (t.type === 'bubble') { P.shield = true; t.gone = true; beep(400, .3, 'sine', .08, 1200); }
+      else if (god || P.safe > 0) continue;
+      else if (P.shield) { P.shield = false; P.safe = 1; t.gone = true; burst(p.x, p.y, '#bff4ff', 16); beep(300, .2, 'sine', .08, 80); }
+      else return over();
+    }
+    things = things.filter(t => !t.gone && t.z > -CAM * .6);
+  }
+  function burst(x, y, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 60 + Math.random() * 160; fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, t: .4 + Math.random() * .4, col, s: 3 + Math.random() * 3 }); } }
+  function over() {
+    state = 'over'; wait = 1; touch = null; const p = project(P.x, P.y, 0); burst(p.x, p.y, '#3ecf5a', 14); burst(p.x, p.y, '#ffd23f', 8); beep(260, .6, 'square', .07, 60);
+    if (DEMO) return;
+    const m = Math.floor(dist); isRecord = m > best.dist;
+    best = { dist: Math.max(best.dist, m), seeds: Math.max(best.seeds, seeds) };
+    localStorage.setItem('parrotdash-best', JSON.stringify(best));
+  }
+
+  // ---------- drawing ----------
+  const circle = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); };
+  const oval = (x, y, rx, ry, c, rot) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, 6.2832); ctx.fill(); };
+  const poly = (pts, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); ctx.fill(); };
+
+  // our parrot, seen from behind
+  function hero(x, y, r, t, tilt) {
+    const w = Math.sin(t * 14) * .75;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+    for (const s of [-1, 1]) { ctx.save(); ctx.scale(s, 1); ctx.rotate(-w * .6); poly([r * .5, -r * .3, r * 2.1, -r * .5, r * 2.3, 0, r * 1.9, r * .15, r * 1.7, r * .45, r * 1.3, r * .3, r * .5, r * .5], '#1fa34a'); poly([r * 1.5, -r * .45, r * 2.1, -r * .5, r * 2.3, 0, r * 1.9, r * .15], '#1f6fe0'); ctx.restore(); }
+    poly([-r * .45, r * .6, -r * .7, r * 1.9, -r * .2, r * 1.5, 0, r * 2.2, r * .2, r * 1.5, r * .7, r * 1.9, r * .45, r * .6], '#e8412f');
+    oval(0, r * .15, r * .78, r * .95, '#2fc457');
+    circle(0, -r * .75, r * .6, '#35d160');
+    for (const s of [-1, 1]) { oval(s * r * .48, -r * .72, r * .14, r * .17, '#fff'); circle(s * r * .52, -r * .72, r * .07, '#111'); poly([s * r * .55, -r * .6, s * r * .85, -r * .5, s * r * .52, -r * .4], '#ffb320'); }
+    poly([-r * .18, -r * 1.3, 0, -r * 1.85, r * .08, -r * 1.35, r * .3, -r * 1.65, r * .25, -r * 1.22], '#ffd23f');
+    ctx.restore();
+  }
+  // another parrot, flying towards us
+  function bird(x, y, r, t, col) {
+    const w = Math.sin(t * 11) * .7;
+    ctx.save(); ctx.translate(x, y);
+    for (const s of [-1, 1]) { ctx.save(); ctx.scale(s, 1); ctx.rotate(-w * .55); poly([r * .5, -r * .2, r * 1.9, -r * .55, r * 2, r * .05, r * 1.45, r * .2, r * 1.2, r * .45, r * .5, r * .35], col[0]); poly([r * 1.3, -r * .38, r * 1.9, -r * .55, r * 2, r * .05, r * 1.45, r * .2], col[1]); ctx.restore(); }
+    circle(0, 0, r, col[0]); oval(0, r * .4, r * .55, r * .5, col[1]);
+    poly([-r * .2, -r * .9, 0, -r * 1.45, r * .12, -r * .95, r * .4, -r * 1.25, r * .3, -r * .82], col[1]);
+    for (const s of [-1, 1]) { circle(s * r * .34, -r * .25, r * .26, '#fff'); circle(s * r * .3, -r * .22, r * .12, '#111'); }
+    poly([-r * .3, r * .02, r * .3, r * .02, r * .14, r * .38, 0, r * .58, -r * .14, r * .38], '#ffb320');
+    ctx.restore();
+  }
+  function thing(t) {
+    const p = project(t.lane, t.row, t.z), r = size() * p.s;
+    ctx.globalAlpha = Math.min(1, Math.max(0, (80 - t.z) / 15)) * (t.z < -1 ? Math.max(0, 1 + (t.z + 1) / 3) : 1);
+    if (t.type === 'bird') bird(p.x, p.y + Math.sin(time * 4 + t.t) * r * .12, r, time + t.t, t.col);
+    else if (t.type === 'seed') { const q = Math.abs(Math.cos(time * 5 + t.z)); oval(p.x, p.y, r * .42 * (.35 + q * .65), r * .5, '#ffd23f'); oval(p.x, p.y, r * .18 * (.35 + q * .65), r * .3, '#fff3a6'); }
+    else if (t.type === 'bubble') { circle(p.x, p.y, r * .85, 'rgba(160,240,255,.5)'); ctx.lineWidth = Math.max(1, r * .1); ctx.strokeStyle = '#fff'; ctx.stroke(); circle(p.x - r * .3, p.y - r * .3, r * .2, '#fff'); }
+    else if (t.type === 'tree') { // a tall palm: fills the low row
+      const ground = HY + (LOW + size() * 3) * p.s;
+      ctx.strokeStyle = '#9a6a35'; ctx.lineWidth = r * .55; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x, ground); ctx.quadraticCurveTo(p.x + r * .5, (ground + p.y) / 2, p.x, p.y); ctx.stroke();
+      for (const a of [-2.9, -2.2, -1.57, -.95, -.25, .35, 2.8]) oval(p.x + Math.cos(a) * r * .95, p.y + Math.sin(a) * r * .65, r * 1.05, r * .34, a % 2 < -.5 ? '#1f9140' : '#2bb14f', a);
+      circle(p.x - r * .2, p.y + r * .15, r * .24, '#7a4a22'); circle(p.x + r * .25, p.y + r * .2, r * .24, '#7a4a22');
+    } else { // storm cloud: fills the high row
+      for (const [dx, dy, k] of [[-.8, .15, .7], [0, -.2, 1], [.8, .15, .72], [0, .3, .8]]) circle(p.x + dx * r, p.y + dy * r, k * r, '#5b6485');
+      if (Math.sin(time * 9 + t.z) > -.2) poly([p.x, p.y + r * .5, p.x - r * .4, p.y + r * 1.25, p.x - r * .02, p.y + r * 1.15, p.x - r * .18, p.y + r * 1.8, p.x + r * .42, p.y + r * .95, p.x + r * .05, p.y + r * 1.02, p.x + r * .3, p.y + r * .5], '#ffe14d');
+      for (const s of [-1, 1]) { circle(p.x + s * r * .3, p.y, r * .17, '#fff'); circle(p.x + s * r * .26, p.y + r * .03, r * .08, '#111'); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function world() {
+    let g = ctx.createLinearGradient(0, 0, 0, HY); g.addColorStop(0, '#3f9bea'); g.addColorStop(1, '#bfe9ff'); ctx.fillStyle = g; ctx.fillRect(0, 0, SW, HY);
+    circle(SW * .82, HY * .45, 24 * U, '#fff2a8');
+    for (let i = 0; i < 5; i++) { const x = ((i * 271 + time * (5 + i)) % (SW + 200)) - 100, y = HY * (.2 + (i * 37 % 50) / 100); for (const [dx, dy, r] of [[0, 0, 18], [20, -8, 22], [42, 0, 17]]) circle(x + dx * U, y + dy * U, r * U, 'rgba(255,255,255,.8)'); }
+    for (let i = -1; i < 6; i++) oval(SW * (i / 4.6), HY + 4, SW * .17, (22 + (i * 53 % 23)) * U, i % 2 ? '#5cbf7a' : '#4aab6d');
+    g = ctx.createLinearGradient(0, HY, 0, SH); g.addColorStop(0, '#7ed0e8'); g.addColorStop(1, '#1f86bd'); ctx.fillStyle = g; ctx.fillRect(0, HY, SW, SH - HY);
+    // waves and islands rushing towards us
+    const off = (dist * 1.25) % 6;
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    for (let z = 60 - off; z > -5; z -= 6) {
+      const s = CAM / (CAM + z), y = HY + (LOW + size() * 3) * s;
+      ctx.lineWidth = Math.max(1, 3 * s);
+      for (let k = -5; k <= 5; k += 2) { const x = CX + k * LX * .8 * s; ctx.beginPath(); ctx.moveTo(x - LX * .25 * s, y); ctx.quadraticCurveTo(x, y - LX * .1 * s, x + LX * .25 * s, y); ctx.stroke(); }
+    }
+    for (let i = 0; i < 6; i++) {
+      const z = 70 - ((dist * 1.25 + i * 13) % 76), s = CAM / (CAM + z), side = i % 2 ? 1 : -1, x = CX + side * (LX * 2.5) * s, y = HY + (LOW + size() * 3) * s;
+      oval(x, y, LX * .7 * s, LX * .18 * s, '#f2d58a'); oval(x, y - LX * .1 * s, LX * .45 * s, LX * .14 * s, '#3fae5c');
+    }
+  }
+  function text(s, x, y, sz, color, maxW, align) {
+    sz = Math.round(sz); ctx.font = '900 ' + sz + 'px system-ui, "Segoe UI", sans-serif';
+    const w = ctx.measureText(s).width, m = maxW || SW - 24;
+    if (w > m) { sz = Math.floor(sz * m / w); ctx.font = '900 ' + sz + 'px system-ui, "Segoe UI", sans-serif'; }
+    ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, sz / 6); ctx.strokeStyle = 'rgba(8,30,60,.85)';
+    ctx.strokeText(s, x, y); ctx.fillStyle = color || '#fff'; ctx.fillText(s, x, y);
+  }
+  const box = (x, y, w, h, r, fill) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); };
+
+  function hud() {
+    text(X.dist(Math.floor(dist)), SW / 2, 22 * U, 24 * U);
+    text(X.seeds(seeds), 12, 56 * U, 15 * U, '#ffe14d', 150 * U, 'left');
+    if (P.shield) text(X.shield, 12, 80 * U, 14 * U, '#bff4ff', 150 * U, 'left');
+    const s = 34 * U, bx = SW - s - 10, by = 40 * U;
+    box(bx, by, s, s, 9 * U, 'rgba(8,30,60,.55)'); ctx.fillStyle = '#fff'; ctx.fillRect(bx + s * .3, by + s * .26, s * .13, s * .48); ctx.fillRect(bx + s * .57, by + s * .26, s * .13, s * .48);
+    buttons.push({ x: bx, y: by, w: s, h: s, go: () => { if (state === 'play') state = 'paused'; else if (state === 'paused') state = 'play'; } });
+    const mx = bx - s - 8;
+    box(mx, by, s, s, 9 * U, 'rgba(8,30,60,.55)'); poly([mx + s * .24, by + s * .4, mx + s * .38, by + s * .4, mx + s * .54, by + s * .25, mx + s * .54, by + s * .75, mx + s * .38, by + s * .6, mx + s * .24, by + s * .6], '#fff');
+    ctx.strokeStyle = muted ? '#ff6b7f' : '#fff'; ctx.lineWidth = 2.5; ctx.beginPath();
+    if (muted) { ctx.moveTo(mx + s * .63, by + s * .38); ctx.lineTo(mx + s * .82, by + s * .62); ctx.moveTo(mx + s * .82, by + s * .38); ctx.lineTo(mx + s * .63, by + s * .62); } else ctx.arc(mx + s * .55, by + s * .5, s * .2, -.9, .9);
+    ctx.stroke(); buttons.push({ x: mx, y: by, w: s, h: s, go: toggleMute });
+  }
+
+  function draw() {
+    buttons = [];
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    world();
+    const list = [...things].sort((a, b) => b.z - a.z);
+    for (const t of list) if (t.z >= 0) thing(t);
+    const p = project(P.x, P.y, 0), r = size();
+    oval(p.x, HY + LOW + r * 3, r * (1.3 - P.y * .5), r * .3, 'rgba(0,40,70,.28)');
+    if (state !== 'over' && state !== 'menu') {
+      if (!(P.safe > 0 && Math.floor(P.safe * 12) % 2)) hero(p.x, p.y + Math.sin(time * 6) * r * .08, r, performance.now() / 1000, (P.lane - P.x) * .35);
+      if (P.shield) { circle(p.x, p.y, r * 2.2, 'rgba(160,240,255,.28)'); ctx.lineWidth = 3; ctx.strokeStyle = '#e6fbff'; ctx.stroke(); }
+    }
+    for (const t of list) if (t.z < 0) thing(t);
+    for (const f of fx) { ctx.globalAlpha = Math.min(1, f.t * 3); circle(f.x, f.y, f.s, f.col); ctx.globalAlpha = 1; }
+    if (DEMO) return;
+    if (state !== 'menu') hud();
+    const mid = SH / 2;
+    if (state === 'menu') {
+      ctx.fillStyle = 'rgba(8,30,60,.5)'; ctx.fillRect(0, 0, SW, SH);
+      text(X.title, SW / 2, mid - 130 * U, 34 * U, '#ffe14d');
+      hero(SW / 2, mid - 45 * U, 27 * U, performance.now() / 1400, 0);
+      text(X.start, SW / 2, mid + 58 * U, 20 * U);
+      text(X.move, SW / 2, mid + 94 * U, 14 * U, '#bff4ff');
+      text(X.hint, SW / 2, mid + 118 * U, 14 * U, '#bff4ff');
+      if (best.dist > 0) text(X.best(best.dist, best.seeds), SW / 2, mid + 154 * U, 15 * U, '#ffe14d');
+    } else if (state === 'paused') {
+      ctx.fillStyle = 'rgba(8,30,60,.6)'; ctx.fillRect(0, 0, SW, SH);
+      text(X.paused, SW / 2, mid - 24 * U, 36 * U, '#ffe14d'); text(X.cont, SW / 2, mid + 24 * U, 17 * U);
+    } else if (state === 'over') {
+      ctx.fillStyle = 'rgba(8,30,60,.66)'; ctx.fillRect(0, 0, SW, SH);
+      text(X.over, SW / 2, mid - 80 * U, 46 * U, '#ff8a5c');
+      text(X.result(Math.floor(dist), seeds), SW / 2, mid - 24 * U, 18 * U);
+      if (isRecord) text(X.record, SW / 2, mid + 12 * U, 24 * U, '#ffe14d'); else text(X.best(best.dist, best.seeds), SW / 2, mid + 12 * U, 15 * U, '#ffe14d');
+      if (wait <= 0) text(X.again, SW / 2, mid + 62 * U, 18 * U, '#bff4ff');
+    }
+  }
+
+  reset();
+  // testing hook: run the game without the screen
+  window.__pd = { step: (s, auto, dt = 1 / 60) => { for (let i = 0; i < s / dt; i++) { if (auto && state === 'play') autopilot(); update(dt); } draw(); return { state, time, dist: dist | 0, seeds, things: things.length }; }, start, go, god: v => god = v };
+
+  let last = performance.now();
+  (function loop(now) { const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; update(dt); draw(); requestAnimationFrame(loop); })(last);
+})();
+</script></body></html>

@@ -18,7 +18,7 @@ const ld = {
 const [aw, ah] = (game.aspect ?? '4 / 3').split('/').map((n) => parseFloat(n));
 const ar = aw && ah ? (aw / ah).toFixed(4) : '1.3333';
 // Games that stretch their own playfield to fill a phone held upright.
-const TALL = ['neon-racer', 'star-dodger'];
+const TALL = ['neon-racer', 'star-dodger', 'gnome-swords', 'parrot-dash'];
 const others = games.filter((g) => g.slug !== game.slug).slice(0, 4).map((g) => loc(g, lang));
 ---
 <Base title={t.gameTitle(game.title)} description={game.description} image={cover(game.slug, lang)} lang={lang} path={`/games/${game.slug}/`}>

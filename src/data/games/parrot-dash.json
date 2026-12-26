@@ -1,0 +1,123 @@
+{
+  "title": "Parrot Sky Dash",
+  "description": "Fly a bright parrot over the sea! Swipe left, right, up and down to dodge other birds, tall palms and storm clouds, and collect golden seeds.",
+  "about": "Your parrot is racing over the ocean and it never stops. Other birds fly straight at you, palm trees reach up from below and grumpy clouds hang above. Find the gap, follow the golden seeds and fly as far as you can. The longer you fly, the faster it gets.",
+  "howToPlay": [
+    "Move between three lanes: left, middle and right.",
+    "Fly up over the palm trees and down under the storm clouds.",
+    "Dodge the other birds.",
+    "Follow the golden seeds: they show a safe way.",
+    "Catch a bubble to survive one bump."
+  ],
+  "goal": "Fly as far as you can and collect lots of seeds.",
+  "controls": [
+    {
+      "key": "Left / Right or A / D",
+      "action": "Change lane"
+    },
+    {
+      "key": "Up / Down or W / S",
+      "action": "Fly higher or lower"
+    },
+    {
+      "key": "Swipe or tap",
+      "action": "Fly on phones"
+    },
+    {
+      "key": "P",
+      "action": "Pause"
+    },
+    {
+      "key": "M",
+      "action": "Sound on / off"
+    }
+  ],
+  "tags": [
+    "parrot",
+    "flying",
+    "endless",
+    "dodge",
+    "birds"
+  ],
+  "categories": [
+    "runner",
+    "arcade",
+    "animals",
+    "skill",
+    "kids"
+  ],
+  "date": "2026-12-26",
+  "aspect": "4 / 3",
+  "i18n": {
+    "ru": {
+      "title": "Попугай в полёте",
+      "description": "Веди яркого попугая над морем! Свайпай влево, вправо, вверх и вниз, уворачивайся от птиц, пальм и туч и собирай золотые семечки.",
+      "about": "Твой попугай мчится над океаном и не останавливается. Навстречу летят другие птицы, снизу торчат пальмы, а сверху висят сердитые тучи. Найди проход, лети за золотыми семечками как можно дальше. Чем дольше летишь, тем быстрее.",
+      "howToPlay": [
+        "Перелетай между тремя дорожками: левой, средней и правой.",
+        "Поднимайся над пальмами и опускайся под тучи.",
+        "Уворачивайся от других птиц.",
+        "Лети за золотыми семечками: они показывают безопасный путь.",
+        "Поймай пузырь, чтобы пережить одно столкновение."
+      ],
+      "goal": "Пролететь как можно дальше и собрать много семечек.",
+      "controls": [
+        {
+          "key": "Влево / вправо или A / D",
+          "action": "Сменить дорожку"
+        },
+        {
+          "key": "Вверх / вниз или W / S",
+          "action": "Выше или ниже"
+        },
+        {
+          "key": "Свайп или касание",
+          "action": "Полёт на телефоне"
+        },
+        {
+          "key": "P",
+          "action": "Пауза"
+        },
+        {
+          "key": "M",
+          "action": "Звук вкл. / выкл."
+        }
+      ]
+    },
+    "he": {
+      "title": "התוכי המעופף",
+      "description": "הטיסו תוכי צבעוני מעל הים! החליקו שמאלה, ימינה, למעלה ולמטה, התחמקו מציפורים, דקלים וענני סערה ואספו גרעיני זהב.",
+      "about": "התוכי שלכם טס מעל האוקיינוס ולא עוצר. ציפורים אחרות טסות מולכם, דקלים מזדקרים מלמטה ועננים זועפים תלויים למעלה. מצאו את הפתח, עקבו אחרי גרעיני הזהב ועופו רחוק ככל האפשר. ככל שעפים יותר, זה נהיה מהיר יותר.",
+      "howToPlay": [
+        "עברו בין שלושה נתיבים: שמאל, אמצע וימין.",
+        "עופו למעלה מעל הדקלים ולמטה מתחת לענני הסערה.",
+        "התחמקו מהציפורים האחרות.",
+        "עקבו אחרי גרעיני הזהב: הם מראים דרך בטוחה.",
+        "תפסו בועה כדי לשרוד התנגשות אחת."
+      ],
+      "goal": "לעוף רחוק ככל האפשר ולאסוף הרבה גרעינים.",
+      "controls": [
+        {
+          "key": "שמאלה / ימינה או A / D",
+          "action": "החלפת נתיב"
+        },
+        {
+          "key": "למעלה / למטה או W / S",
+          "action": "גבוה או נמוך"
+        },
+        {
+          "key": "החלקה או הקשה",
+          "action": "טיסה בטלפון"
+        },
+        {
+          "key": "P",
+          "action": "השהיה"
+        },
+        {
+          "key": "M",
+          "action": "צליל פועל / כבוי"
+        }
+      ]
+    }
+  }
+}

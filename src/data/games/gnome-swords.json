@@ -1,0 +1,122 @@
+{
+  "title": "Gnome Sword Spin",
+  "description": "A little gnome with a spinning sword against crowds of silly monsters. Level up, grab more swords and bombs, and see how long you last!",
+  "about": "You are a brave little gnome in a big meadow. A magic sword spins around you all by itself, and you only have to run. Monsters drop sparkly gems. Collect them to level up and pick a new power. The game never ends, it just gets wilder.",
+  "howToPlay": [
+    "Run around the meadow. Your sword hits any monster it touches.",
+    "Pick up the gems that monsters leave behind.",
+    "When you level up, choose one of three powers: more swords, bombs, speed and more.",
+    "Beat the big monster for a treasure chest with a bonus power.",
+    "Do not let the monsters bump into you too many times."
+  ],
+  "goal": "Survive as long as you can and chase away as many monsters as possible.",
+  "controls": [
+    {
+      "key": "Arrows / WASD",
+      "action": "Run"
+    },
+    {
+      "key": "Drag your finger",
+      "action": "Run on phones"
+    },
+    {
+      "key": "1, 2, 3 or tap",
+      "action": "Pick a power"
+    },
+    {
+      "key": "P",
+      "action": "Pause"
+    },
+    {
+      "key": "M",
+      "action": "Sound on / off"
+    }
+  ],
+  "tags": [
+    "gnome",
+    "swords",
+    "monsters",
+    "survival",
+    "endless"
+  ],
+  "categories": [
+    "action",
+    "arcade",
+    "adventure",
+    "kids"
+  ],
+  "date": "2026-12-26",
+  "aspect": "4 / 3",
+  "i18n": {
+    "ru": {
+      "title": "Гномик и мечи",
+      "description": "Маленький гномик с крутящимся мечом против толпы смешных монстров. Прокачивайся, бери новые мечи и бомбы и держись как можно дольше!",
+      "about": "Ты храбрый гномик на большой поляне. Волшебный меч сам крутится вокруг тебя, а тебе нужно только бегать. Из монстров выпадают блестящие кристаллы: собирай их, повышай уровень и выбирай новую силу. Игра бесконечная и становится всё веселее.",
+      "howToPlay": [
+        "Бегай по поляне: меч бьёт каждого монстра, которого касается.",
+        "Подбирай кристаллы, которые остаются после монстров.",
+        "На новом уровне выбери одну из трёх сил: ещё меч, бомбы, скорость и другое.",
+        "Победи большого монстра и получи сундук с бонусом.",
+        "Не давай монстрам слишком часто тебя задевать."
+      ],
+      "goal": "Продержаться как можно дольше и прогнать как можно больше монстров.",
+      "controls": [
+        {
+          "key": "Стрелки / WASD",
+          "action": "Бегать"
+        },
+        {
+          "key": "Вести пальцем",
+          "action": "Бегать на телефоне"
+        },
+        {
+          "key": "1, 2, 3 или касание",
+          "action": "Выбрать силу"
+        },
+        {
+          "key": "P",
+          "action": "Пауза"
+        },
+        {
+          "key": "M",
+          "action": "Звук вкл. / выкл."
+        }
+      ]
+    },
+    "he": {
+      "title": "הגמד והחרבות",
+      "description": "גמד קטן עם חרב מסתובבת מול המוני מפלצות מצחיקות. עלו דרגות, קחו עוד חרבות ופצצות ובדקו כמה זמן תחזיקו!",
+      "about": "אתם גמד קטן ואמיץ באחו גדול. חרב קסמים מסתובבת סביבכם לבד, ואתם רק צריכים לרוץ. המפלצות משאירות יהלומים נוצצים: אספו אותם, עלו דרגה ובחרו כוח חדש. המשחק לא נגמר, הוא רק נהיה סוער יותר.",
+      "howToPlay": [
+        "רוצו באחו. החרב פוגעת בכל מפלצת שהיא נוגעת בה.",
+        "אספו את היהלומים שהמפלצות משאירות.",
+        "כשעולים דרגה בוחרים אחד משלושה כוחות: עוד חרב, פצצות, מהירות ועוד.",
+        "נצחו את המפלצת הענקית וקבלו תיבת אוצר עם בונוס.",
+        "אל תתנו למפלצות להיתקל בכם יותר מדי פעמים."
+      ],
+      "goal": "לשרוד כמה שיותר זמן ולגרש כמה שיותר מפלצות.",
+      "controls": [
+        {
+          "key": "חצים / WASD",
+          "action": "ריצה"
+        },
+        {
+          "key": "גרירה באצבע",
+          "action": "ריצה בטלפון"
+        },
+        {
+          "key": "1, 2, 3 או הקשה",
+          "action": "בחירת כוח"
+        },
+        {
+          "key": "P",
+          "action": "השהיה"
+        },
+        {
+          "key": "M",
+          "action": "צליל פועל / כבוי"
+        }
+      ]
+    }
+  }
+}
